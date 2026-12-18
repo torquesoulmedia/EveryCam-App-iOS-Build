@@ -162,6 +162,14 @@ passende Werte" ausgesucht):**
   „Foto"), Controls schieben sich ineinander. Das war die Ursache des Pro-Max-Feldtest-Bugs (Build 5/6); im
   Simulator mit `defaults write com.apple.Accessibility ButtonShapesEnabled -bool true` nachstellbar. **Neue
   Buttons auf dem Aufnahme-Bildschirm immer mit diesem Stil anlegen und mit eingeschalteten Tastenformen prüfen.**
+- **Aufnahme-Rahmen — Ausnahme zu `action.record` (Nutzerwunsch, 2026-12-19, aus TrickCam):** Während einer
+  Videoaufnahme zeigt `CaptureView` zusätzlich einen 2-pt-Rahmen in `action.record` um den Bildschirm
+  (abschaltbar über `SettingsStore.isRecordingBorderEnabled`, Standard an). Reine Statusanzeige ohne neue
+  Bedeutung für Rot — derselbe Token wie am Auslöser, nur zusätzlich als Bildschirmrand gespiegelt. Sonst bleibt
+  `action.record` dem Auslöser vorbehalten.
+- **Rotationssperre (2026-12-19):** `RecordingOrientationLock` + `AppDelegate`-Adaptor in der App-Struktur
+  (iOS fragt die Ausrichtungen bei reinen SwiftUI-Apps darüber ab). Zwei unabhängige Quellen (Videoaufnahme,
+  manueller Schalter) — nie naiv ein Flag überschreiben. Neue Bildschirme brauchen dafür nichts.
 
 ---
 

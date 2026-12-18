@@ -26,6 +26,12 @@ final class CaptureViewModel {
     // fortgesetzt wird (aus TrickCams Stopp-Koordinator übernommen, vereinfacht:
     // EveryCam hat nur den Tipp-Stopp als Quelle).
     private var isStoppingRecording = false
+    // Bildschirm bleibt an, solange der Aufnahme-Bildschirm sichtbar ist
+    // (Nutzerwunsch, aus TrickCam übernommen, 2026-12-19) — nicht erst ab
+    // Aufnahmestart: sonst schlug der Auto-Lock beim bloßen Bereithalten der
+    // Kamera zu (Zuordnen, Objektivwahl). Zusätzlich während eines Takes,
+    // auch wenn der Nutzer dabei auf eine andere Seite wischt.
+    private var isCaptureScreenVisible = false
     // Nur gesetzt, während isRecording true ist — treibt die native
     // Text(timerInterval:)-Anzeige an (SPEC.md §7, Update aus TrickCam).
     private(set) var recordingStartDate: Date?
@@ -66,6 +72,10 @@ final class CaptureViewModel {
     // mitgeführt statt bei jedem Schritt neu vom Dateisystem zu lesen (effizient
     // für den kritischen Aufnahme-Zyklus, SPEC.md §13).
     private(set) var activeCollection: MediaCollection?
+    // Für die „Letzte Aufnahme"-Miniatur (siehe lastCaptureItem) — Ordner der
+    // aktiven Sammlung, damit relative Pfade zu Dateien aufgelöst werden.
+    private var activeCollectionFolderURL: URL?
+    private let lastCaptureThumbnailService = ThumbnailService()
     // Unterscheidet "keine Sammlung ausgewählt" von "es existiert noch gar
     // keine Sammlung" (Nutzerwunsch) — nur Letzteres zeigt den
     // Erstbenutzungs-Hinweis in CaptureHints. Default true, damit der Hinweis
@@ -131,13 +141,16 @@ final class CaptureViewModel {
         pendingAssignmentCapture = nil
         guard let collectionId else {
             activeCollection = nil
+            activeCollectionFolderURL = nil
             return true
         }
         do {
             activeCollection = try await collectionStore.collection(withId: collectionId)
+            activeCollectionFolderURL = try? await collectionStore.collectionFolderURL(forCollectionId: collectionId)
             return true
         } catch EveryCamError.collectionNotFound {
             activeCollection = nil
+            activeCollectionFolderURL = nil
             return false
         } catch {
             present(error)
@@ -303,7 +316,7 @@ final class CaptureViewModel {
             isAssignmentPanelExpanded = false
             pendingAssignmentCapture = nil
             // Display darf den laufenden Take nicht unterbrechen (SPEC.md §14.4).
-            UIApplication.shared.isIdleTimerDisabled = true
+            updateIdleTimer()
         } catch {
             present(error)
         }
@@ -325,7 +338,7 @@ final class CaptureViewModel {
         } catch {
             isRecording = false
             recordingStartDate = nil
-            UIApplication.shared.isIdleTimerDisabled = false
+            updateIdleTimer()
             present(error)
         }
     }
@@ -340,6 +353,57 @@ final class CaptureViewModel {
         await saveRecordedCapture(url: url, collectionId: collectionId)
     }
 
+    // MARK: - Letzte Aufnahme (Nutzerwunsch, 2026-12-19, aus TrickCam)
+
+    /// Die zuletzt aufgenommene Capture der aktiven Sammlung als Galerie-Item
+    /// (Dual-Crop bleibt außen vor — die Miniatur zeigt immer das Original).
+    var lastCaptureItem: GalleryThumbnailItem? {
+        guard let capture = activeCollection?.captures.max(by: { $0.recordedAt < $1.recordedAt }) else { return nil }
+        return GalleryThumbnailItem(
+            captureId: capture.id, kind: capture.kind, variant: .single,
+            relativeVideoPath: capture.files.primary, formatLabel: nil
+        )
+    }
+
+    func mediaURL(for item: GalleryThumbnailItem) -> URL? {
+        activeCollectionFolderURL?.appendingPathComponent(item.relativeVideoPath)
+    }
+
+    func thumbnailURL(for item: GalleryThumbnailItem) async -> URL? {
+        guard let folder = activeCollectionFolderURL, let mediaURL = mediaURL(for: item) else { return nil }
+        let cacheURL = PathBuilder.standard.thumbnailURL(collectionFolder: folder, captureId: item.captureId)
+        switch item.kind {
+        case .photo: return try? await lastCaptureThumbnailService.photoThumbnail(for: mediaURL, cacheURL: cacheURL)
+        case .video: return try? await lastCaptureThumbnailService.thumbnail(for: mediaURL, cacheURL: cacheURL)
+        }
+    }
+
+    func isFavorite(_ item: GalleryThumbnailItem) -> Bool {
+        activeCollection?.captures.first { $0.id == item.captureId }?.isFavorite ?? false
+    }
+
+    func toggleFavorite(_ item: GalleryThumbnailItem) async {
+        guard let collectionId = activeCollection?.id else { return }
+        do {
+            let updated = try await collectionStore.toggleFavorite(captureId: item.captureId, collectionId: collectionId)
+            if let index = activeCollection?.captures.firstIndex(where: { $0.id == updated.id }) {
+                activeCollection?.captures[index] = updated
+            }
+        } catch {
+            present(error)
+        }
+    }
+
+    /// Vom Aufnahme-Bildschirm bei onAppear/onDisappear aufgerufen.
+    func setCaptureScreenVisible(_ visible: Bool) {
+        isCaptureScreenVisible = visible
+        updateIdleTimer()
+    }
+
+    private func updateIdleTimer() {
+        UIApplication.shared.isIdleTimerDisabled = isRecording || isCaptureScreenVisible
+    }
+
     /// Die Aufnahme kam gar nicht zustande oder endete ohne verwertbare Datei
     /// (CameraService.onRecordingFailed) — Aufnahme-Zustand zurücksetzen statt
     /// endlos „läuft“ zu zeigen, und dem Nutzer den Fehler nennen.
@@ -348,7 +412,7 @@ final class CaptureViewModel {
         isRecording = false
         recordingStartDate = nil
         lowStorageHint = false
-        UIApplication.shared.isIdleTimerDisabled = false
+        updateIdleTimer()
         pendingCaptureId = nil
         pendingRelativePath = nil
         pendingPrimaryFileURL = nil
@@ -359,7 +423,7 @@ final class CaptureViewModel {
         isRecording = false
         recordingStartDate = nil
         lowStorageHint = false
-        UIApplication.shared.isIdleTimerDisabled = false
+        updateIdleTimer()
 
         guard let captureId = pendingCaptureId, let relativePath = pendingRelativePath else { return }
         let mode = recordingMode

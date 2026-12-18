@@ -30,6 +30,7 @@ struct CaptureView: View {
     @State private var isShowingNewCollectionSheet = false
     @State private var isShowingTagManagement = false
     @State private var isShowingSettings = false
+    @State private var isShowingLastCapture = false
     // Siehe ControlsAreaTopYKey — Default .infinity, solange noch nicht
     // gemessen, schränkt also anfangs nichts ein.
     @State private var controlsAreaTopY: CGFloat = .infinity
@@ -111,6 +112,19 @@ struct CaptureView: View {
                 statusMessage
             }
 
+            // Dünner Aufnahme-Rahmen (Nutzerwunsch, 2026-12-19, aus TrickCam
+            // übernommen; abschaltbar in den Einstellungen) — reine
+            // Statusanzeige, keine neue Bedeutung für `action.record`:
+            // derselbe Token wie am Auslöser, nur zusätzlich als
+            // Bildschirmrand gespiegelt (dokumentierte Ausnahme, CLAUDE.md §6).
+            if viewModel.isRecording && settingsStore.isRecordingBorderEnabled {
+                Rectangle()
+                    .strokeBorder(Theme.actionRecord, lineWidth: 2)
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+
             HStack {
                 Spacer()
                 NavigationSwipeIndicator()
@@ -141,9 +155,11 @@ struct CaptureView: View {
                             photoFlashMode: viewModel.cameraService.photoFlashMode,
                             selfTimerDuration: viewModel.selfTimerDuration,
                             isSelfTimerControlEnabled: !viewModel.isRecording && !viewModel.isCapturingPhoto && viewModel.countdownRemaining == nil,
+                            isRotationLockEnabled: settingsStore.isRotationLockEnabled,
                             onToggleTorch: { viewModel.cameraService.toggleTorch() },
                             onSelectPhotoFlashMode: { viewModel.cameraService.setPhotoFlashMode($0) },
-                            onSelectSelfTimer: { viewModel.setSelfTimer($0) }
+                            onSelectSelfTimer: { viewModel.setSelfTimer($0) },
+                            onToggleRotationLock: { viewModel.cameraService.toggleRotationLock() }
                         )
                         // Etwas Abstand zur Bildschirmoberkante (Bugfix,
                         // Nutzerwunsch, 2026-07-29) — zuvor saß die obere Reihe
@@ -217,6 +233,15 @@ struct CaptureView: View {
                         .padding(.bottom, Layout.spacingS)
                         .transition(.opacity)
                         .animation(Layout.panelAnimation, value: viewModel.isRecording)
+                } else if viewModel.cameraStatus == .ready, let item = viewModel.lastCaptureItem {
+                    // Miniatur der letzten Aufnahme im selben Slot, solange
+                    // keine Aufnahme läuft.
+                    LastCaptureBadge(
+                        item: item,
+                        loadThumbnail: { await viewModel.thumbnailURL(for: item) },
+                        onTap: { isShowingLastCapture = true }
+                    )
+                    .padding(.bottom, Layout.spacingS)
                 }
 
                 // Objektivauswahl oberhalb des Aufnahmeknopfs statt darunter
@@ -268,6 +293,20 @@ struct CaptureView: View {
             }
         }
         .onPreferenceChange(ControlsAreaTopYKey.self) { controlsAreaTopY = $0 }
+        // Bildschirm bleibt an, solange der Aufnahme-Bildschirm sichtbar ist.
+        .onAppear { viewModel.setCaptureScreenVisible(true) }
+        .onDisappear { viewModel.setCaptureScreenVisible(false) }
+        .sheet(isPresented: $isShowingLastCapture) {
+            if let item = viewModel.lastCaptureItem {
+                GalleryItemPagerView(
+                    items: [item],
+                    initialItem: item,
+                    videoURL: { viewModel.mediaURL(for: $0) },
+                    isFavorite: { viewModel.isFavorite($0) },
+                    onToggleFavorite: { item in Task { await viewModel.toggleFavorite(item) } }
+                )
+            }
+        }
         .task {
             await viewModel.onAppear()
             // Meldet an RootView, dass der Aufnahme-Bildschirm etwas

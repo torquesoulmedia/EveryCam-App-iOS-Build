@@ -9,6 +9,10 @@ import SwiftUI
 
 @main
 struct Every_Cam_App_iOS_BuildApp: App {
+    // supportedInterfaceOrientationsFor läuft bei reinen SwiftUI-Apps über den
+    // AppDelegate (siehe RecordingOrientationLock).
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+
     var body: some Scene {
         WindowGroup {
             RootView()

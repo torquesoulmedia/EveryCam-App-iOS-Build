@@ -104,6 +104,34 @@ struct HandbuchIconLegend: View {
             Image(systemName: "bolt.fill").foregroundStyle(Theme.textPrimary).font(.system(size: 22))
         },
         Item(
+            meaningDE: "Rotationssperre (Aufnahme-Bildschirm, oben links): hält die Oberfläche in der aktuellen Haltung. Während einer Videoaufnahme ist sie automatisch gesperrt.",
+            meaningEN: "Rotation lock (capture screen, top left): keeps the interface in its current orientation. It is locked automatically during a video recording.",
+            meaningES: "Bloqueo de rotación (pantalla de grabación, arriba a la izquierda): mantiene la interfaz en su orientación actual. Durante una grabación de video se bloquea automáticamente.",
+            meaningPT: "Bloqueio de rotação (tela de gravação, canto superior esquerdo): mantém a interface na orientação atual. Durante uma gravação de vídeo ela é bloqueada automaticamente.",
+            meaningFR: "Verrouillage de la rotation (écran de prise de vue, en haut à gauche) : maintient l'interface dans son orientation actuelle. Pendant un enregistrement vidéo, elle est verrouillée automatiquement.",
+            meaningIT: "Blocco della rotazione (schermata di ripresa, in alto a sinistra): mantiene l'interfaccia nell'orientamento attuale. Durante una registrazione video è bloccata automaticamente.",
+            meaningNL: "Rotatievergrendeling (opnamescherm, linksboven): houdt de interface in de huidige stand. Tijdens een video-opname is die automatisch vergrendeld.",
+            meaningPL: "Blokada obrotu (ekran nagrywania, lewy górny róg): utrzymuje interfejs w bieżącym położeniu. Podczas nagrywania wideo jest blokowana automatycznie."
+        ) {
+            Image(systemName: "lock.rotation").foregroundStyle(Theme.textPrimary).font(.system(size: 22))
+        },
+        Item(
+            meaningDE: "Miniatur der letzten Aufnahme (über dem Auslöser): tippen öffnet sie direkt in der Vollbild-Vorschau.",
+            meaningEN: "Thumbnail of the last capture (above the shutter): tapping opens it directly in the full-screen preview.",
+            meaningES: "Miniatura de la última grabación (sobre el disparador): al tocarla se abre directamente en la vista previa a pantalla completa.",
+            meaningPT: "Miniatura da última gravação (acima do disparador): ao tocar, ela abre direto na visualização em tela cheia.",
+            meaningFR: "Miniature de la dernière capture (au-dessus du déclencheur) : un toucher l'ouvre directement dans l'aperçu plein écran.",
+            meaningIT: "Miniatura dell'ultima acquisizione (sopra l'otturatore): toccandola si apre direttamente nell'anteprima a schermo intero.",
+            meaningNL: "Miniatuur van de laatste opname (boven de sluiterknop): tikken opent hem direct in de volledig-scherm voorvertoning.",
+            meaningPL: "Miniatura ostatniego ujęcia (nad spustem): dotknięcie otwiera je od razu w podglądzie pełnoekranowym."
+        ) {
+            RoundedRectangle(cornerRadius: Layout.cornerRadius)
+                .fill(Theme.surfacePanel.opacity(0.6))
+                .overlay(Image(systemName: "photo").foregroundStyle(Theme.textSecondary))
+                .overlay(RoundedRectangle(cornerRadius: Layout.cornerRadius).stroke(Theme.borderSubtle, lineWidth: 1))
+                .frame(width: 44, height: 44)
+        },
+        Item(
             meaningDE: "Einstellungen öffnen (Aufnahme-Bildschirm & Sammlungen-Übersicht)",
             meaningEN: "Open settings (capture screen & collections overview)",
             meaningES: "Abrir ajustes (pantalla de grabación y resumen de colecciones)",

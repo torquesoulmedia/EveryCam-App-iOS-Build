@@ -1,6 +1,6 @@
 # EveryCam — Funktionsspezifikation (v1)
 
-> **Status:** In aktiver Umsetzung, Phasen 1–9 gebaut · **Version:** 0.4 · **Stand:** 2026-08-05
+> **Status:** In aktiver Umsetzung, Phasen 1–9 gebaut · **Version:** 0.5 · **Stand:** 2026-12-19
 > **Zielplattform:** iOS 17+, iPhone 14 und neuer · **Stack:** Swift / SwiftUI / AVFoundation
 >
 > Dieses Dokument ist die **einzige Quelle der Wahrheit** für den Funktionsumfang von EveryCam.
@@ -403,6 +403,19 @@ Dauerlicht-Blitz (an der Frontkamera nicht vorhanden) und die 0.5x/1x-Zoom-Sperr
 Vorschau-Rotation für das neue Gerät neu aufgebaut. Feature-Detection statt Annahme (CLAUDE.md §3): der Button
 erscheint nur, wenn das Gerät tatsächlich eine Frontkamera hat. Während einer laufenden Aufnahme gesperrt.
 
+### 7.5 Aufnahme-Bildschirm: Ergänzungen aus TrickCam (Nutzerwunsch, 2026-12-19)
+
+Übernommen aus dem TrickCam-Stand vom Dezember 2026 (`TrickCam-Designlinie-fuer-EveryCam.md`), jeweils auf
+EveryCams eigene Optik und Architektur angepasst:
+
+| Element | Verhalten |
+|---|---|
+| **Rotationssperre** | Schalter in der oberen linken Kapsel (neben Blitz/Timer): hält die Oberfläche in der aktuellen Haltung, übersteht den App-Neustart (`SettingsStore.isRotationLockEnabled`). Zusätzlich sperrt sich das Fenster **automatisch für die Dauer einer Videoaufnahme** (wie die native Kamera-App) — vorher drehte sich die Oberfläche mitten im Take ins nicht eigens gestaltete Querformat. Beide Quellen sind unabhängig (`RecordingOrientationLock`); die Vorschau-Rotation friert dabei ein, die **Aufnahme-Ausrichtung folgt weiter dem Gerät**. Bewusst nicht aus TrickCam übernommen: die Sonderbehandlung „kopfüber aus dem Querformat" (gehört zur dortigen Icon-Drehung bei festem Hochformat-Layout). |
+| **Aufnahme-Rahmen** | Dünner Rahmen (2 pt, `action.record`) um den ganzen Bildschirm, solange ein **Video** aufgenommen wird. Abschaltbar in den Einstellungen („Rahmen bei Videoaufnahme"), Standard an. Dokumentierte Ausnahme der `action.record`-Regel (CLAUDE.md §6): reine Statusanzeige, derselbe Token wie am Auslöser. |
+| **Letzte Aufnahme** | Miniatur der zuletzt aufgenommenen Aufnahme der aktiven Sammlung im selben Slot wie die Aufnahmezeit-Kapsel (über dem Auslöser), solange keine Aufnahme läuft. Tippen öffnet sie direkt in der Vollbild-Vorschau (inkl. Teilen/Favorit), Vorbild: „letztes Foto" der nativen Kamera-App. |
+| **Bildschirm bleibt an** | `isIdleTimerDisabled` gilt, solange der Aufnahme-Bildschirm sichtbar ist **oder** ein Take läuft — nicht erst ab Aufnahmestart (vorher schlug der Auto-Lock beim bloßen Bereithalten der Kamera zu). |
+| **Tippfläche Auslöser** | Layout- und Tippfläche des Auslösers entsprechen dem sichtbaren Ring (rund 86 pt statt 44 pt); der Versatz in `CaptureControlsRow` gleicht das aus, die sichtbare Position bleibt. |
+
 ---
 
 ## 8. Bildschirm 1a — Dialog „Neue Sammlung anlegen"
@@ -550,8 +563,20 @@ App-Store-Connect-Upload auffallen konnte (Nutzerwunsch, 2026-08-05).
 
 ## 12. Bildschirm 4 — Globale Settings
 
-Grundstruktur unverändert aus TrickCam (Abschnitte Video/Audio/Hilfe & Rechtliches/Gerät), mit einer neuen
-Ergänzung:
+Gliederung (Nutzerwunsch, 2026-12-19, aus TrickCam übernommen — ohne dessen Voice-Tagging-, Plus- und
+Spots-Abschnitte): **Workflow · Video · Foto · Aufnahme · Audio · Sprache · Links · Hilfe & Rechtliches · Gerät.**
+
+- **Workflow:** Hilfeseite „Aufnehmen, zuordnen, sichern" (`WorkflowView`, drei kurze Abschnitte, eigener
+  DE/EN/ES/PT/FR/IT/NL/PL-Umschalter wie das Handbuch, gemeinsame `HandbuchBlockView`).
+- **Video – Bildrate:** zwei Reihen statt einer — NTSC 24/30/60 fps und PAL 25/50 fps (PAL passt zur
+  50-Hz-Netzfrequenz, hilft gegen Flimmern unter Kunstlicht in Europa). Beide Reihen binden an denselben Wert; ob
+  eine Rate am aktuellen Format real verfügbar ist, entscheidet nur `CameraService.applyFrameRate` zur Laufzeit
+  (kein Ausgrauen, kein `.id()` an den Zeilen — TrickCam-Gerätetest). 100/120 fps bewusst nicht übernommen.
+- **Aufnahme:** Schalter „Rahmen bei Videoaufnahme" ([§7.5](#75-aufnahme-bildschirm-ergänzungen-aus-trickcam-nutzerwunsch-2026-12-19)).
+- **Links:** Support und Datenschutzerklärung öffnen die Seiten des Privacy-Repos (GitHub Pages). **„App
+  empfehlen" fehlt noch** — braucht die App-Store-ID von EveryCam.
+
+Zusätzlich neu:
 
 #### Neuer Abschnitt „Foto"
 
@@ -747,6 +772,13 @@ explizit bestätigt wurden. Vor der jeweiligen Umsetzungsphase kurz gegenprüfen
 - [ ] Blitz, Pinch-Zoom, Tap-to-Focus, Objektivauswahl funktionieren unverändert in beiden Aufnahme-Modi
 - [ ] Tap-to-Focus verfolgt den angetippten Punkt kontinuierlich, friert nicht nach dem ersten Tap ein; Tippen-und-Halten sperrt weiterhin
 - [ ] Front-/Rückkamera-Umschaltung funktioniert in beiden Modi, ist während laufender Aufnahme gesperrt
+- [ ] Mit eingeschalteten iOS-Tastenformen bleibt der Aufnahme-Bildschirm intakt (keine abgeschnittenen Labels, keine überlappenden Controls)
+- [ ] Tipp am Rand des sichtbaren Auslöser-Rings löst aus, Tipp knapp daneben nicht
+- [ ] Rotationssperre hält die Oberfläche beim Drehen des Geräts hochkant; während einer Videoaufnahme dreht sich die Oberfläche nie
+- [ ] Aufnahme-Rahmen erscheint nur bei laufendem Video und lässt sich in den Einstellungen abschalten
+- [ ] „Letzte Aufnahme"-Miniatur erscheint nach der ersten Aufnahme und öffnet die Vollbild-Vorschau
+- [ ] Bildschirm dimmt/sperrt nicht, solange der Aufnahme-Bildschirm offen ist
+- [ ] Einstellungen während einer laufenden Videoaufnahme (Auflösung, Bildrate, Mikrofon, Codec) brechen die Aufnahme nicht ab und gelten ab dem nächsten Take
 - [ ] Videostabilisierung ist spürbar aktiv (Vergleich Handheld-Clip mit/ohne Bewegung)
 
 ### Organisation

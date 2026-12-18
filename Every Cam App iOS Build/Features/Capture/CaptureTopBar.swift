@@ -27,9 +27,11 @@ struct CaptureTopBar: View {
     let photoFlashMode: AVCaptureDevice.FlashMode
     let selfTimerDuration: SelfTimerDuration
     let isSelfTimerControlEnabled: Bool
+    let isRotationLockEnabled: Bool
     let onToggleTorch: () -> Void
     let onSelectPhotoFlashMode: (AVCaptureDevice.FlashMode) -> Void
     let onSelectSelfTimer: (SelfTimerDuration) -> Void
+    let onToggleRotationLock: () -> Void
 
     var body: some View {
         HStack {
@@ -48,6 +50,11 @@ struct CaptureTopBar: View {
             if captureKind == .photo {
                 SelfTimerControl(duration: selfTimerDuration, isEnabled: isSelfTimerControlEnabled, onSelect: onSelectSelfTimer)
             }
+
+            // Hier statt in der Zahnrad-Kapsel unten: drei Icons dort reichten
+            // aus, den Aufnahmeknopf zu berühren (siehe CaptureControlsRow,
+            // Platzierungs-Historie der Selfie-Umschaltung).
+            RotationLockToggle(isActive: isRotationLockEnabled, onToggle: onToggleRotationLock)
         }
         .padding(.horizontal, Layout.spacingS)
         .frame(minHeight: Layout.minTapTarget)
@@ -88,9 +95,11 @@ struct CaptureTopBar: View {
                 photoFlashMode: .auto,
                 selfTimerDuration: .tenSeconds,
                 isSelfTimerControlEnabled: true,
+                isRotationLockEnabled: false,
                 onToggleTorch: {},
                 onSelectPhotoFlashMode: { _ in },
-                onSelectSelfTimer: { _ in }
+                onSelectSelfTimer: { _ in },
+                onToggleRotationLock: {}
             )
             Spacer()
         }

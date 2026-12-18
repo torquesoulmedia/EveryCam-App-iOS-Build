@@ -38,7 +38,7 @@ struct HandbuchView: View {
                     Divider().background(Theme.borderSubtle)
                     sectionHeading(language.pick(de: section.titleDE, en: section.titleEN, es: section.titleES, pt: section.titlePT, fr: section.titleFR, it: section.titleIT, nl: section.titleNL, pl: section.titlePL))
                     ForEach(Array(section.blocks.enumerated()), id: \.offset) { _, block in
-                        blockView(block)
+                        HandbuchBlockView(block: block, language: language)
                     }
                 }
             }
@@ -53,41 +53,6 @@ struct HandbuchView: View {
         Text(title)
             .font(Typography.title)
             .foregroundStyle(Theme.textPrimary)
-    }
-
-    @ViewBuilder
-    private func blockView(_ block: HandbuchBlock) -> some View {
-        switch block {
-        case .heading(let de, let en, let es, let pt, let fr, let it, let nl, let pl):
-            Text(language.pick(de: de, en: en, es: es, pt: pt, fr: fr, it: it, nl: nl, pl: pl))
-                .font(Typography.body.weight(.semibold))
-                .foregroundStyle(Theme.textPrimary)
-                .padding(.top, Layout.spacingS)
-        case .paragraph(let de, let en, let es, let pt, let fr, let it, let nl, let pl):
-            markdownText(language.pick(de: de, en: en, es: es, pt: pt, fr: fr, it: it, nl: nl, pl: pl))
-                .font(Typography.body)
-                .foregroundStyle(Theme.textSecondary)
-        case .bullets(let de, let en, let es, let pt, let fr, let it, let nl, let pl):
-            VStack(alignment: .leading, spacing: Layout.spacingS) {
-                ForEach(language.pick(de: de, en: en, es: es, pt: pt, fr: fr, it: it, nl: nl, pl: pl), id: \.self) { item in
-                    HStack(alignment: .top, spacing: Layout.spacingS) {
-                        Text("•").foregroundStyle(Theme.textSecondary)
-                        markdownText(item)
-                            .font(Typography.body)
-                            .foregroundStyle(Theme.textSecondary)
-                    }
-                }
-            }
-        }
-    }
-
-    // Erlaubt einfache **Fett**-Hervorhebung in den Handbuch-Texten, ohne
-    // dafür eine eigene Parsing-Logik zu schreiben.
-    private func markdownText(_ raw: String) -> Text {
-        if let attributed = try? AttributedString(markdown: raw) {
-            return Text(attributed)
-        }
-        return Text(raw)
     }
 }
 

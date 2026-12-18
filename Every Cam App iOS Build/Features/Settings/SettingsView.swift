@@ -3,7 +3,9 @@ import SwiftUI
 // Ebene 4 (spec.md §12) — erreichbar über das Zahnrad-Symbol auf der
 // Sessions-Übersicht. Änderungen wirken sofort auf künftige Aufnahmen, per
 // gemeinsamem SettingsStore mit dem Aufnahme-Bildschirm geteilt. Abschnitte
-// von oben nach unten: Video, Audio, Sprache, Hilfe & Rechtliches, Gerät.
+// von oben nach unten: Workflow, Video, Foto, Aufnahme, Audio, Sprache, Links,
+// Hilfe & Rechtliches, Gerät (Gliederung aus TrickCam übernommen, Nutzerwunsch
+// 2026-12-19 — ohne dessen Voice-Tagging-, Plus- und Spots-Abschnitte).
 // „Sprache" erzwingt bei Bedarf eine App-Sprache unabhängig von Gerät/Region
 // (Nutzerwunsch) — betrifft nur den Katalog-Teil der App, siehe AppLanguage.
 struct SettingsView: View {
@@ -33,9 +35,24 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
+            // Ganz oben, direkt beim Öffnen sichtbar: die Schritt-für-Schritt-
+            // Erklärung des Aufnahme-Zyklus (TrickCam: „Workflow").
+            Section("Workflow") {
+                NavigationLink("Aufnehmen, zuordnen, sichern") {
+                    WorkflowView()
+                }
+            }
+            .listRowBackground(Theme.surfacePanel)
+
             Section("Video") {
                 labeledSegmentedPicker("Auflösung", selection: $settingsStore.resolution, options: Resolution.allCases) { $0.displayLabel }
-                labeledSegmentedPicker("Bildrate", selection: $settingsStore.frameRate, options: FrameRate.allCases) { $0.displayLabel }
+                // Zwei Reihen statt einer (aus TrickCam übernommen), beide an
+                // denselben frameRate-Wert gebunden — KEIN `.id(frameRate)` an
+                // diesen Zeilen: eine View, die sich aus ihrem eigenen Tap
+                // heraus neu erzeugt, macht Folge-Taps unzuverlässig
+                // (TrickCam-Gerätetest).
+                labeledSegmentedPicker("NTSC", selection: $settingsStore.frameRate, options: FrameRate.ntscOptions) { $0.displayLabel }
+                labeledSegmentedPicker("PAL", selection: $settingsStore.frameRate, options: FrameRate.palOptions) { $0.displayLabel }
 
                 // Menü-Picker statt Segmented: variable Anzahl (ProRes nur auf
                 // unterstützten Geräten) und teils längere Bezeichnungen.
@@ -60,6 +77,13 @@ struct SettingsView: View {
             }
             .listRowBackground(Theme.surfacePanel)
 
+            Section("Aufnahme") {
+                // Dünner Rahmen um den Bildschirm während einer Videoaufnahme
+                // (aus TrickCam übernommen) — reine Statusanzeige.
+                Toggle("Rahmen bei Videoaufnahme", isOn: $settingsStore.isRecordingBorderEnabled)
+            }
+            .listRowBackground(Theme.surfacePanel)
+
             Section("Audio") {
                 labeledSegmentedPicker("Audio-Codec", selection: $settingsStore.audioCodec, options: AudioCodec.allCases) { $0.displayLabel }
 
@@ -80,6 +104,18 @@ struct SettingsView: View {
                         Text(language.displayLabel).tag(language)
                     }
                 }
+            }
+            .listRowBackground(Theme.surfacePanel)
+
+            Section("Links") {
+                Link(destination: Self.supportURL) {
+                    linkRow(title: "Support")
+                }
+                .accessibilityLabel("Support-Seite öffnen")
+                Link(destination: Self.privacyURL) {
+                    linkRow(title: "Datenschutzerklärung")
+                }
+                .accessibilityLabel("Datenschutzerklärung öffnen")
             }
             .listRowBackground(Theme.surfacePanel)
 
@@ -133,6 +169,26 @@ struct SettingsView: View {
         .onAppear {
             audioInputs = AudioInputDiscovery.availableInputs()
             storageInfo = DeviceStorage.current()
+        }
+    }
+
+    // Support- und Datenschutzseite liegen als GitHub-Pages-Seite des
+    // Privacy-Repos (acht Sprachen, eigener Umschalter) — dieselben URLs wie
+    // in App Store Connect hinterlegt.
+    private static let supportURL = URL(string: "https://torquesoulmedia.github.io/EveryCam-App-Privacy/support.html")!
+    private static let privacyURL = URL(string: "https://torquesoulmedia.github.io/EveryCam-App-Privacy/")!
+
+    private func linkRow(title: LocalizedStringKey) -> some View {
+        HStack {
+            Text(title)
+                .foregroundStyle(Theme.textPrimary)
+            Spacer()
+            // Dezentes „öffnet extern"-Zeichen statt des Hosts: der war bei
+            // beiden Zeilen identisch und kürzte „Datenschutzerklärung" ab.
+            Image(systemName: "arrow.up.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Theme.textSecondary)
+                .accessibilityHidden(true)
         }
     }
 

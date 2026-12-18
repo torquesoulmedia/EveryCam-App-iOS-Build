@@ -130,6 +130,54 @@ struct SettingsStoreTests {
         #expect(FrameRate.fps60.displayLabel == "60 fps")
     }
 
+    // NTSC-/PAL-Gruppen (aus TrickCam übernommen, 2026-12-19) — jede Rate
+    // gehört genau einer Gruppe an, damit in den Einstellungen nie zwei
+    // Zeilen dieselbe Rate markieren und keine Rate unerreichbar bleibt.
+    @Test func ntscAndPalOptionsPartitionAllFrameRates() {
+        #expect(FrameRate.ntscOptions == [.fps24, .fps30, .fps60])
+        #expect(FrameRate.palOptions == [.fps25, .fps50])
+        #expect(Set(FrameRate.ntscOptions + FrameRate.palOptions) == Set(FrameRate.allCases))
+        #expect(Set(FrameRate.ntscOptions).isDisjoint(with: FrameRate.palOptions))
+    }
+
+    @Test func palFrameRatePersistsAcrossInstances() {
+        let (defaults, suiteName) = makeDefaults()
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let store = SettingsStore(userDefaults: defaults)
+        store.frameRate = .fps25
+
+        let reloaded = SettingsStore(userDefaults: defaults)
+        #expect(reloaded.frameRate == .fps25)
+    }
+
+    // Aufnahme-Rahmen ist Standard AN — ein fehlender gespeicherter Wert
+    // (Update von einer Version ohne diese Einstellung) darf nicht als false
+    // gelesen werden.
+    @Test func recordingBorderDefaultsToOnAndPersists() {
+        let (defaults, suiteName) = makeDefaults()
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let store = SettingsStore(userDefaults: defaults)
+        #expect(store.isRecordingBorderEnabled)
+
+        store.isRecordingBorderEnabled = false
+        let reloaded = SettingsStore(userDefaults: defaults)
+        #expect(!reloaded.isRecordingBorderEnabled)
+    }
+
+    @Test func rotationLockDefaultsToOffAndPersists() {
+        let (defaults, suiteName) = makeDefaults()
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let store = SettingsStore(userDefaults: defaults)
+        #expect(!store.isRotationLockEnabled)
+
+        store.isRotationLockEnabled = true
+        let reloaded = SettingsStore(userDefaults: defaults)
+        #expect(reloaded.isRotationLockEnabled)
+    }
+
     @Test func resolutionChangePersistsAcrossInstances() {
         let (defaults, suiteName) = makeDefaults()
         defer { defaults.removePersistentDomain(forName: suiteName) }

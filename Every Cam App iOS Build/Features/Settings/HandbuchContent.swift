@@ -133,36 +133,44 @@ enum HandbuchContent {
             .heading(de: "Anzeigen oben", en: "Top indicators", es: "Indicadores superiores", pt: "Indicadores superiores", fr: "Indicateurs en haut", it: "Indicatori superiori", nl: "Indicatoren bovenaan", pl: "Wskaźniki u góry"),
             .bullets(de: [
                 "Blitz-Button oben links.",
-                "Bildraten- und Auflösungsanzeige oben rechts — reine Information, nicht antippbar. Zeigt die aktuell in den Einstellungen gewählten Werte.",
-                "Während einer laufenden Videoaufnahme erscheint direkt über dem Aufnahmeknopf eine Zeitanzeige mit rotem Rahmen, die die Aufnahmedauer hochzählt."
+                "Rotationssperre rechts neben Blitz (und Timer) — hält die Oberfläche in der aktuellen Haltung.",
+                "Während einer laufenden Videoaufnahme erscheint direkt über dem Aufnahmeknopf eine Zeitanzeige mit rotem Rahmen, die die Aufnahmedauer hochzählt.",
+                "Während einer Videoaufnahme umrandet ein dünner roter Rahmen den Bildschirm (abschaltbar unter Einstellungen → Aufnahme). Ohne laufende Aufnahme zeigt derselbe Platz über dem Aufnahmeknopf eine Miniatur der letzten Aufnahme — tippen öffnet sie."
             ], en: [
                 "Flash button, top left.",
-                "Frame-rate and resolution indicators, top right — purely informational, not tappable. Shows the values currently selected in Settings.",
-                "While a video is recording, a capsule with a red border appears directly above the record button, counting up the elapsed recording time."
+                "Rotation lock next to the flash (and timer) — keeps the interface in its current orientation.",
+                "While a video is recording, a capsule with a red border appears directly above the record button, counting up the elapsed recording time.",
+                "During a video recording a thin red border surrounds the screen (can be switched off under Settings → Capture). When nothing is recording, the same spot above the record button shows a thumbnail of the last capture — tap it to open it."
             ], es: [
                 "Botón de flash arriba a la izquierda.",
-                "Indicadores de velocidad de fotogramas y resolución arriba a la derecha — puramente informativos, no se pueden tocar. Muestran los valores seleccionados actualmente en Ajustes.",
-                "Mientras se graba un video aparece justo encima del botón de grabación una cápsula con borde rojo que cuenta el tiempo de grabación transcurrido."
+                "Bloqueo de rotación junto al flash (y el temporizador) — mantiene la interfaz en su orientación actual.",
+                "Mientras se graba un video aparece justo encima del botón de grabación una cápsula con borde rojo que cuenta el tiempo de grabación transcurrido.",
+                "Durante una grabación de video, un fino borde rojo rodea la pantalla (se puede desactivar en Ajustes → Grabación). Cuando no se graba, ese mismo sitio sobre el botón de grabación muestra una miniatura de la última grabación — tócala para abrirla."
             ], pt: [
                 "Botão de flash no canto superior esquerdo.",
-                "Indicadores de taxa de quadros e resolução no canto superior direito — puramente informativos, não são tocáveis. Mostram os valores atualmente selecionados em Ajustes.",
-                "Enquanto um vídeo está sendo gravado, aparece diretamente acima do botão de gravação uma cápsula com borda vermelha que conta o tempo de gravação decorrido."
+                "Bloqueio de rotação ao lado do flash (e do timer) — mantém a interface na orientação atual.",
+                "Enquanto um vídeo está sendo gravado, aparece diretamente acima do botão de gravação uma cápsula com borda vermelha que conta o tempo de gravação decorrido.",
+                "Durante uma gravação de vídeo, uma borda vermelha fina contorna a tela (pode ser desativada em Ajustes → Gravação). Sem gravação em andamento, o mesmo lugar acima do botão de gravação mostra uma miniatura da última gravação — toque para abri-la."
             ], fr: [
                 "Bouton flash en haut à gauche.",
-                "Indicateurs de fréquence d'images et de résolution en haut à droite — purement informatifs, non cliquables. Affichent les valeurs actuellement sélectionnées dans les Réglages.",
-                "Pendant l'enregistrement d'une vidéo, une pastille à bordure rouge apparaît directement au-dessus du bouton d'enregistrement et affiche le temps écoulé."
+                "Verrouillage de la rotation à côté du flash (et du minuteur) — maintient l'interface dans son orientation actuelle.",
+                "Pendant l'enregistrement d'une vidéo, une pastille à bordure rouge apparaît directement au-dessus du bouton d'enregistrement et affiche le temps écoulé.",
+                "Pendant un enregistrement vidéo, un fin cadre rouge entoure l'écran (désactivable dans Réglages → Capture). Sans enregistrement, le même emplacement au-dessus du bouton d'enregistrement affiche une miniature de la dernière capture — un toucher l'ouvre."
             ], it: [
                 "Pulsante flash in alto a sinistra.",
-                "Indicatori di frame rate e risoluzione in alto a destra — puramente informativi, non toccabili. Mostrano i valori attualmente selezionati nelle Impostazioni.",
-                "Durante la registrazione di un video, appare direttamente sopra il pulsante di registrazione una capsula con bordo rosso che conta il tempo di registrazione trascorso."
+                "Blocco della rotazione accanto al flash (e al timer) — mantiene l'interfaccia nell'orientamento attuale.",
+                "Durante la registrazione di un video, appare direttamente sopra il pulsante di registrazione una capsula con bordo rosso che conta il tempo di registrazione trascorso.",
+                "Durante la registrazione di un video, una sottile cornice rossa circonda lo schermo (disattivabile in Impostazioni → Acquisizione). Senza registrazione in corso, lo stesso punto sopra il pulsante di registrazione mostra la miniatura dell'ultima acquisizione — toccala per aprirla."
             ], nl: [
                 "Flitsknop linksboven.",
-                "Beeldsnelheid- en resolutie-indicatoren rechtsboven — puur informatief, niet aantikbaar. Toont de momenteel in Instellingen geselecteerde waarden.",
-                "Tijdens een lopende video-opname verschijnt direct boven de opnameknop een tijdsindicator met rode rand die de verstreken opnametijd optelt."
+                "Rotatievergrendeling naast de flitser (en timer) — houdt de interface in de huidige stand.",
+                "Tijdens een lopende video-opname verschijnt direct boven de opnameknop een tijdsindicator met rode rand die de verstreken opnametijd optelt.",
+                "Tijdens een video-opname omgeeft een dunne rode rand het scherm (uit te schakelen onder Instellingen → Opname). Zonder lopende opname toont dezelfde plek boven de opnameknop een miniatuur van de laatste opname — tikken opent hem."
             ], pl: [
                 "Przycisk lampy błyskowej w lewym górnym rogu.",
-                "Wskaźniki liczby klatek na sekundę i rozdzielczości w prawym górnym rogu — wyłącznie informacyjne, nie da się ich dotknąć. Pokazują wartości aktualnie wybrane w Ustawieniach.",
-                "Podczas trwającego nagrywania wideo bezpośrednio nad przyciskiem nagrywania pojawia się kapsuła z czerwoną obwódką, odliczająca upływający czas nagrania."
+                "Blokada obrotu obok lampy błyskowej (i timera) — utrzymuje interfejs w bieżącym położeniu.",
+                "Podczas trwającego nagrywania wideo bezpośrednio nad przyciskiem nagrywania pojawia się kapsuła z czerwoną obwódką, odliczająca upływający czas nagrania.",
+                "Podczas nagrywania wideo cienka czerwona ramka otacza ekran (można wyłączyć w Ustawienia → Ujęcie). Gdy nic się nie nagrywa, to samo miejsce nad przyciskiem nagrywania pokazuje miniaturę ostatniego ujęcia — dotknięcie otwiera ją."
             ]),
             .heading(de: "Objektivauswahl (Leiste oberhalb des Aufnahmeknopfs)", en: "Lens picker (bar above the record button)", es: "Selector de objetivo (barra encima del botón de grabación)", pt: "Seletor de lente (barra acima do botão de gravação)", fr: "Sélecteur d'objectif (barre au-dessus du bouton d'enregistrement)", it: "Selettore obiettivo (barra sopra il pulsante di registrazione)", nl: "Lenskeuze (balk boven de opnameknop)", pl: "Wybór obiektywu (pasek nad przyciskiem nagrywania)"),
             .bullets(de: [
@@ -652,42 +660,42 @@ enum HandbuchContent {
             .heading(de: "Video", en: "Video", es: "Video", pt: "Vídeo", fr: "Vidéo", it: "Video", nl: "Video", pl: "Wideo"),
             .bullets(de: [
                 "**Auflösung:** 4K oder Full HD.",
-                "**Bildrate:** 24/30/60 fps.",
+                "**Bildrate:** NTSC 24/30/60 fps oder PAL 25/50 fps (PAL passt zur 50-Hz-Netzfrequenz und hilft gegen Flimmern unter Kunstlicht in Europa).",
                 "**Video-Codec:** H.264, H.265 (HEVC) oder ProRes 422 — ProRes erscheint nur auf Geräten, die es tatsächlich unterstützen.",
                 "**Dateiformat:** .MOV oder .MP4 (bei ProRes/PCM ist .MOV zwingend)."
             ], en: [
                 "**Resolution:** 4K or Full HD.",
-                "**Frame rate:** 24/30/60 fps.",
+                "**Frame rate:** NTSC 24/30/60 fps or PAL 25/50 fps (PAL matches 50 Hz mains and helps against flicker under artificial light in Europe).",
                 "**Video codec:** H.264, H.265 (HEVC), or ProRes 422 — ProRes only appears on devices that actually support it.",
                 "**File format:** .MOV or .MP4 (ProRes/PCM force .MOV)."
             ], es: [
                 "**Resolución:** 4K o Full HD.",
-                "**Velocidad de fotogramas:** 24/30/60 fps.",
+                "**Velocidad de fotogramas:** NTSC 24/30/60 fps o PAL 25/50 fps (PAL se ajusta a la red de 50 Hz y ayuda contra el parpadeo con luz artificial en Europa).",
                 "**Códec de video:** H.264, H.265 (HEVC) o ProRes 422 — ProRes solo aparece en dispositivos que realmente lo admiten.",
                 "**Formato de archivo:** .MOV o .MP4 (con ProRes/PCM, .MOV es obligatorio)."
             ], pt: [
                 "**Resolução:** 4K ou Full HD.",
-                "**Taxa de quadros:** 24/30/60 fps.",
+                "**Taxa de quadros:** NTSC 24/30/60 fps ou PAL 25/50 fps (o PAL combina com a rede de 50 Hz e ajuda contra a cintilação sob luz artificial na Europa).",
                 "**Codec de vídeo:** H.264, H.265 (HEVC) ou ProRes 422 — o ProRes só aparece em aparelhos que realmente o suportam.",
                 "**Formato de arquivo:** .MOV ou .MP4 (com ProRes/PCM, .MOV é obrigatório)."
             ], fr: [
                 "**Résolution :** 4K ou Full HD.",
-                "**Fréquence d'images :** 24/30/60 ips.",
+                "**Fréquence d'images :** NTSC 24/30/60 ips ou PAL 25/50 ips (le PAL correspond au réseau 50 Hz et aide contre le scintillement sous lumière artificielle en Europe).",
                 "**Codec vidéo :** H.264, H.265 (HEVC) ou ProRes 422 — ProRes n'apparaît que sur les appareils qui le prennent réellement en charge.",
                 "**Format de fichier :** .MOV ou .MP4 (ProRes/PCM imposent .MOV)."
             ], it: [
                 "**Risoluzione:** 4K o Full HD.",
-                "**Frame rate:** 24/30/60 fps.",
+                "**Frame rate:** NTSC 24/30/60 fps o PAL 25/50 fps (il PAL corrisponde alla rete a 50 Hz e aiuta contro lo sfarfallio con luce artificiale in Europa).",
                 "**Codec video:** H.264, H.265 (HEVC) o ProRes 422 — ProRes compare solo sui dispositivi che lo supportano effettivamente.",
                 "**Formato file:** .MOV o .MP4 (ProRes/PCM impongono .MOV)."
             ], nl: [
                 "**Resolutie:** 4K of Full HD.",
-                "**Beeldsnelheid:** 24/30/60 fps.",
+                "**Beeldsnelheid:** NTSC 24/30/60 fps of PAL 25/50 fps (PAL past bij het 50 Hz-net en helpt tegen flikkering onder kunstlicht in Europa).",
                 "**Videocodec:** H.264, H.265 (HEVC) of ProRes 422 — ProRes verschijnt alleen op toestellen die dit daadwerkelijk ondersteunen.",
                 "**Bestandsformaat:** .MOV of .MP4 (bij ProRes/PCM is .MOV verplicht)."
             ], pl: [
                 "**Rozdzielczość:** 4K lub Full HD.",
-                "**Liczba klatek na sekundę:** 24/30/60 fps.",
+                "**Liczba klatek na sekundę:** NTSC 24/30/60 fps lub PAL 25/50 fps (PAL pasuje do sieci 50 Hz i pomaga przeciw migotaniu przy sztucznym świetle w Europie).",
                 "**Kodek wideo:** H.264, H.265 (HEVC) lub ProRes 422 — ProRes pojawia się tylko na urządzeniach, które faktycznie go obsługują.",
                 "**Format pliku:** .MOV lub .MP4 (przy ProRes/PCM .MOV jest wymagany)."
             ]),

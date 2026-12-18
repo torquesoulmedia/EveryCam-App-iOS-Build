@@ -223,6 +223,11 @@ final class CameraService: NSObject {
         appliedAudioInputUID = audioUID
         hasAppliedAudioSelection = true
         isSessionExpectedToRun = true
+        // Die Sperre übersteht den App-Neustart (persistiert) — Fenster direkt
+        // beim Kamera-Setup wieder auf die aktuelle Haltung festlegen.
+        if settingsStore.isRotationLockEnabled {
+            RecordingOrientationLock.setManuallyLocked(true)
+        }
         observeInterruptions()
         observeRuntimeErrors()
         return .success
@@ -538,6 +543,24 @@ final class CameraService: NSObject {
         } catch {}
     }
 
+    /// Gemeinsames Ende jedes Takes (Dateiabschluss, Fehlstart, Unterbrechung):
+    /// Kamera-Umbauten wieder erlauben, Aufnahme-Sperre der Fensterrotation
+    /// lösen (eine manuelle Rotationssperre bleibt davon unberührt) und die
+    /// währenddessen eingefrorene Vorschau-Rotation einmalig nachziehen.
+    private func endRecordingState() {
+        isRecorderBusy = false
+        RecordingOrientationLock.setRecordingLocked(false)
+        applyPreviewRotation()
+    }
+
+    /// Persistente Rotationssperre (aus TrickCam übernommen, Nutzerwunsch
+    /// 2026-12-19) — Schalter auf dem Aufnahme-Bildschirm.
+    func toggleRotationLock() {
+        settingsStore.isRotationLockEnabled.toggle()
+        RecordingOrientationLock.setManuallyLocked(settingsStore.isRotationLockEnabled)
+        applyPreviewRotation()
+    }
+
     /// Wendet nach dem Dateiabschluss an, was während des Takes vorgemerkt
     /// wurde — jeweils der aktuelle Wunsch aus den Einstellungen, unveränderte
     /// Werte bauen die Kamera nicht um (siehe updateResolution & Co.).
@@ -561,7 +584,7 @@ final class CameraService: NSObject {
 
         let coordinator = AVCaptureDevice.RotationCoordinator(device: device, previewLayer: layer)
         rotationCoordinator = coordinator
-        applyPreviewRotation()
+        applyPreviewRotation(force: true)
 
         rotationObservation = coordinator.observe(\.videoRotationAngleForHorizonLevelPreview, options: [.new]) { [weak self] _, _ in
             guard let self else { return }
@@ -569,7 +592,19 @@ final class CameraService: NSObject {
         }
     }
 
-    private func applyPreviewRotation() {
+    // Eingefroren während eines Takes und bei aktiver Rotationssperre — die
+    // Vorschau bleibt dann in der zuletzt gesetzten Haltung stehen (wie die
+    // native Kamera-App), die Aufnahme-Ausrichtung folgt davon unabhängig dem
+    // Gerät (startRecording liest sie direkt vom RotationCoordinator).
+    private var isRotationFrozen: Bool {
+        isRecorderBusy || settingsStore.isRotationLockEnabled
+    }
+
+    // `force`: der allererste Aufruf nach dem Anlegen der Vorschau-Ebene muss
+    // auch bei bereits (persistiert) aktiver Sperre einmal den Winkel setzen —
+    // sonst bliebe die Ebene auf ihrem Standardwinkel stehen.
+    private func applyPreviewRotation(force: Bool = false) {
+        guard force || !isRotationFrozen else { return }
         guard let coordinator = rotationCoordinator,
               let connection = previewLayer?.connection else { return }
         let angle = coordinator.videoRotationAngleForHorizonLevelPreview
@@ -583,6 +618,7 @@ final class CameraService: NSObject {
 
     func startRecording(to url: URL) {
         isRecorderBusy = true
+        RecordingOrientationLock.setRecordingLocked(true)
         // Ausrichtung beim Start fixieren und für die Dauer des Takes halten
         // (spec.md §15.2) — gilt jetzt einheitlich für Single **und** Dual
         // (Update, spec.md §7.4): Dual unterstützt beide Ausrichtungen (Hochkant
@@ -671,7 +707,7 @@ final class CameraService: NSObject {
     /// vorher blieb sie bis zum nächsten Stopp-Tap auf „Aufnahme läuft“ stehen.
     nonisolated private func notifyRecordingStartFailed() {
         Task { @MainActor in
-            self.isRecorderBusy = false
+            self.endRecordingState()
             self.onRecordingFailed?()
             self.reconcileDeferredSettingsIfNeeded()
         }
@@ -702,7 +738,7 @@ final class CameraService: NSObject {
     /// dieselbe Continuation auf bzw. rettet den Clip, wenn die Aufnahme durch
     /// eine Systemunterbrechung statt durch einen Stopp-Tap endete (spec.md §15.6).
     private func finishProResRecording(_ result: Result<URL, Error>) {
-        isRecorderBusy = false
+        endRecordingState()
         defer { reconcileDeferredSettingsIfNeeded() }
         guard let continuation = recordingContinuation else {
             if case .success(let url) = result {
@@ -717,7 +753,7 @@ final class CameraService: NSObject {
     }
 
     private func finishRecording(url: URL, error: Error?) {
-        isRecorderBusy = false
+        endRecordingState()
         defer { reconcileDeferredSettingsIfNeeded() }
         guard let continuation = recordingContinuation else {
             // Kein aktiver stopRecording()-Aufruf wartet -> die Session hat den

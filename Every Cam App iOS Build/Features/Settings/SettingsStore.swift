@@ -174,13 +174,29 @@ nonisolated enum PhotoFormat: String, CaseIterable, Identifiable, Hashable, Send
     }
 }
 
+// Zwei Reihen in den Settings statt einer einzelnen Segmented-Control (aus
+// TrickCam übernommen, Nutzerwunsch 2026-12-19): NTSC-Familie (24/30/60,
+// kino-/US-Video-typisch) und PAL-Familie (25/50, an 50-Hz-Netzfrequenz
+// gekoppelt — hilft gegen Flimmern unter Kunst-/Hallenlicht in Europa). Beide
+// Reihen binden an denselben `frameRate`-Wert; eine Reihe zeigt automatisch
+// keine Markierung, wenn der aktuelle Wert aus der anderen Familie stammt.
+// Ob eine Rate am aktuellen Gerät/Format real verfügbar ist, entscheidet
+// ausschließlich CameraService.applyFrameRate zur Laufzeit — kein
+// UI-Ausgrauen (TrickCam hat das wieder entfernt, weil die Abfrage außerhalb
+// der Session falsche Ergebnisse lieferte). 100/120 fps bewusst nicht
+// übernommen: EveryCam ist eine Foto-/Alltags-App, kein High-Speed-Werkzeug.
 nonisolated enum FrameRate: Int, CaseIterable, Identifiable, Hashable, Sendable {
     case fps24 = 24
+    case fps25 = 25
     case fps30 = 30
+    case fps50 = 50
     case fps60 = 60
 
     var id: Int { rawValue }
     var displayLabel: String { "\(rawValue) fps" }
+
+    static let ntscOptions: [FrameRate] = [.fps24, .fps30, .fps60]
+    static let palOptions: [FrameRate] = [.fps25, .fps50]
 }
 
 // Gemeinsamer Settings-State für Aufnahme-Bildschirm und Settings-Bildschirm
@@ -200,6 +216,8 @@ final class SettingsStore {
         static let audioCodec = "settings.audioCodec"
         static let appLanguage = "settings.appLanguage"
         static let photoFormat = "settings.photoFormat"
+        static let isRecordingBorderEnabled = "settings.isRecordingBorderEnabled"
+        static let isRotationLockEnabled = "settings.isRotationLockEnabled"
         static let dataSafetyReminderDismissed = "settings.dataSafetyReminderDismissed"
         static let lastDataSafetyReminderShownAt = "settings.lastDataSafetyReminderShownAt"
     }
@@ -222,6 +240,20 @@ final class SettingsStore {
 
     var videoCodec: VideoCodec {
         didSet { userDefaults.set(videoCodec.rawValue, forKey: Keys.videoCodec) }
+    }
+
+    // Dünner Rahmen um den ganzen Bildschirm, solange ein Video aufgenommen
+    // wird (aus TrickCam übernommen, Nutzerwunsch 2026-12-19) — reine
+    // Statusanzeige, abschaltbar, Standard an.
+    var isRecordingBorderEnabled: Bool {
+        didSet { userDefaults.set(isRecordingBorderEnabled, forKey: Keys.isRecordingBorderEnabled) }
+    }
+
+    // Persistente Rotationssperre (aus TrickCam übernommen) — hält die
+    // Oberfläche in der aktuellen Haltung, siehe RecordingOrientationLock.
+    // Übersteht einen App-Neustart.
+    var isRotationLockEnabled: Bool {
+        didSet { userDefaults.set(isRotationLockEnabled, forKey: Keys.isRotationLockEnabled) }
     }
 
     var audioCodec: AudioCodec {
@@ -369,6 +401,11 @@ final class SettingsStore {
         } else {
             frameRate = .fps30
         }
+
+        // Standard an: ohne gespeicherten Wert (Erststart/Update) gilt der
+        // Rahmen, `bool(forKey:)` würde dagegen fälschlich false liefern.
+        isRecordingBorderEnabled = userDefaults.object(forKey: Keys.isRecordingBorderEnabled) as? Bool ?? true
+        isRotationLockEnabled = userDefaults.bool(forKey: Keys.isRotationLockEnabled)
 
         dataSafetyReminderPermanentlyDismissed = userDefaults.bool(forKey: Keys.dataSafetyReminderDismissed)
         lastDataSafetyReminderShownAt = userDefaults.object(forKey: Keys.lastDataSafetyReminderShownAt) as? Date
