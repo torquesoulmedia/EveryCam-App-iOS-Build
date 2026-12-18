@@ -21,6 +21,7 @@ struct CollectionAccessButton: View {
                 .background(.ultraThinMaterial, in: Capsule())
                 .overlay(Capsule().stroke(Theme.borderSubtle, lineWidth: 1))
         }
+        .buttonStyle(ShapedControlButtonStyle())
         .accessibilityLabel("Sammlungen-Übersicht öffnen")
     }
 }

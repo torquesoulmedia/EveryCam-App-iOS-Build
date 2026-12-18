@@ -326,6 +326,10 @@ Neues Prinzip, angelehnt an native System-Werkzeugleisten (Control Center) statt
   untergehen, sondern als Marken-Element jederzeit gut sichtbar bleiben (Nutzerwunsch). **Position/Größe
   aktualisiert (Nutzerwunsch, 2026-08-02):** sitzt jetzt oben rechts statt oben mittig (der Platz wurde frei,
   siehe Bildrate-/Auflösungs-Anzeige unten) und ist 9% kleiner.
+- **Tastenformen-fest (Nutzerwunsch, 2026-12-18):** Alle Buttons des Aufnahme-Bildschirms nutzen
+  `ShapedControlButtonStyle` (`DesignSystem/`), damit die iOS-Bedienungshilfe „Tastenformen" keine zweite Form
+  hinter sie legt (sonst: abgeschnittene Labels, überlappende Controls — Ursache des Feldtest-Bugs auf dem
+  iPhone 15 Pro Max). Aus TrickCam übernommen, siehe `CLAUDE.md` §6.
 - Betrifft ausschließlich den Aufnahme-Bildschirm. Sammlungen-Übersicht und Einstellungen behalten ihre
   bisherige, bereits gruppierte Kapsel-Optik mit flacher Füllung.
 - **Bildrate-/Auflösungs-Anzeige entfernt (Nutzerwunsch, 2026-08-02):** saß zuvor oben rechts, spiegelbildlich
@@ -661,6 +665,30 @@ Unverändert und uneingeschränkt aus TrickCam übernommen, gelten identisch fü
 - Volllaufender Speicher während einer Video-Aufnahme rettet das bereits gefilmte Material.
 - Unterbrechung (Anruf, App-Wechsel) beendet eine laufende Video-Aufnahme sauber, Datei bleibt in `Unsorted/`.
 - Rotation während einer laufenden Video-Aufnahme ändert die fixierte Ausrichtung nicht.
+
+**Ergänzt aus TrickCams Feldtest-Fixes (Nutzerwunsch, 2026-12-18)** — nur die Teile, die zu EveryCams
+`AVCaptureMovieFileOutput`-Pfad passen:
+
+- **Kein Kamera-Umbau mitten im Take:** Auflösung, Bildrate, Mikrofon und Codec-Pipeline werden während einer
+  laufenden Aufnahme nicht verändert (ein neues Session-Preset oder ein ausgetauschter Audio-Input kann den Take
+  abbrechen). Die Änderung wird vorgemerkt und nach dem Dateiabschluss aus den dann aktuellen Einstellungen
+  angewendet (`CameraService.reconcileDeferredSettingsIfNeeded`). Unveränderte Werte bauen die Kamera gar nicht
+  erst um.
+- **Aufnahmestart ohne Ergebnis:** Kommt keine Aufnahme zustande oder endet sie ohne verwertbare Datei (Session
+  lief nicht, ProRes-Writer startet nicht), setzt `CameraService.onRecordingFailed` den Aufnahme-Zustand der UI
+  zurück und meldet den Fehler — vorher blieb sie auf „Aufnahme läuft“ stehen.
+- **Doppelter Stopp-Tap:** Ein zweiter Tap, während der erste noch auf den Dateiabschluss wartet, wird ignoriert
+  (`CaptureViewModel.isStoppingRecording`).
+- **Laufzeitfehler `-11800`/`-11819`:** Steht die Session danach still, startet sie einmal automatisch neu, sobald
+  die App aktiv, kein Take läuft und der Mindestabstand eingehalten ist (`RuntimeErrorRestartPlanner`, reine
+  Logik mit Unit-Tests).
+
+*Bewusst nicht übernommen* (passt nicht zur EveryCam-Architektur oder betrifft Voice/Fisheye): Orientierungs-
+Benachrichtigungen (EveryCam nutzt `RotationCoordinator`), Stopp-Abgleich/`RecordingStopDrain` und
+`RecordingReadinessGate` (nur für den AVAssetWriter-Weg nötig, `MovieFileOutput` schreibt Bild und Ton selbst
+bündig), Standardpfad-Stabilisierung `.standard` (TrickCams Problem war das fehlende Clip-Ende im AssetWriter bei
+`.auto`; `MovieFileOutput` stabilisiert intern, `.auto` bleibt), Schwarzbild-Wettlauf mit der Audio-Session
+(entstand durch Voice-Tagging).
 
 ---
 

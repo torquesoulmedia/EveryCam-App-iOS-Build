@@ -72,6 +72,12 @@ Neue Services/Erweiterungen:
   Output-Swap-Mechanismus, den es für den ProRes-Hybrid bereits gibt (`updateVideoCodec`-artiges Muster).
 - `ThumbnailService` erweitert um einen Foto-Zweig (direktes Downsampling der Bilddatei statt
   `AVAssetImageGenerator`-Frame-Extraktion).
+- **Kamera-Robustheit (2026-12-18, aus TrickCam §3.4, Details `SPEC.md` §14.4):** `CameraService` baut die Kamera
+  während eines Takes nie um (Auflösung/Bildrate/Mikrofon/Codec werden vorgemerkt und danach angewendet),
+  `onRecordingFailed` setzt die UI bei gescheitertem Start zurück, `RuntimeErrorRestartPlanner` (rein, getestet)
+  steuert den einen automatischen Neustart nach `-11800`/`-11819`. **Neue Einstellungen, die die Session
+  umkonfigurieren, müssen denselben `isRecorderBusy`-Guard nutzen.** Nur auf einem echten Gerät prüfbar (Simulator
+  hat keine Kamera): Einstellungen während der Aufnahme ändern, Aufnahme bei laufendem Anruf, App-Wechsel im Take.
 - **`PhotoLibraryExporter`** (`Services/Media/`, Nutzerentscheidung 2026-07-27, **gebaut 2026-08-03**) —
   einzige Stelle im Code mit `PHPhotoLibrary`-Zugriff, analog zur Alleinstellung von `FileStore` für
   `FileManager`. Scope `.addOnly`, nie Lese- oder Löschzugriff. Aktuell genutzt für den manuellen,
@@ -149,6 +155,13 @@ passende Werte" ausgesucht):**
   `/Users/adamschock/Documents/EC- EveryCam Assets/`). Weiterhin technisch im selben `TrickCam ICON v1 Final.icon`-
   Bundle (`ASSETCATALOG_COMPILER_APPICON_NAME`) — nur `Assets/app-icon-1024.png` wurde ersetzt, eine Umbenennung
   des Bundle-Ordners selbst steht noch aus (rein kosmetisch, kein TrickCam-Artwork mehr enthalten).
+- **Tastenformen-fest (Nutzerwunsch, 2026-12-18, aus TrickCam übernommen):** Jeder Button auf dem
+  Aufnahme-Bildschirm, der seine Form selbst zeichnet oder auf einer Material-Kapsel sitzt, bekommt
+  `.buttonStyle(ShapedControlButtonStyle())` (`DesignSystem/ShapedControlButtonStyle.swift`). Ohne eigenen Stil legt
+  die iOS-Einstellung „Tastenformen" eine zweite Form hinter den Button — Labels werden abgeschnitten („…" statt
+  „Foto"), Controls schieben sich ineinander. Das war die Ursache des Pro-Max-Feldtest-Bugs (Build 5/6); im
+  Simulator mit `defaults write com.apple.Accessibility ButtonShapesEnabled -bool true` nachstellbar. **Neue
+  Buttons auf dem Aufnahme-Bildschirm immer mit diesem Stil anlegen und mit eingeschalteten Tastenformen prüfen.**
 
 ---
 

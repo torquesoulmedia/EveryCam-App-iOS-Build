@@ -59,6 +59,7 @@ struct AssignmentToggleButton: View {
                 .overlay(Circle().stroke(Theme.borderSubtle, lineWidth: 1))
                 .clipShape(Circle())
         }
+        .buttonStyle(ShapedControlButtonStyle())
         .accessibilityLabel(isExpanded ? "Zuordnung einklappen" : "Zuordnung ausklappen, \(unsortedCount) offen")
     }
 }

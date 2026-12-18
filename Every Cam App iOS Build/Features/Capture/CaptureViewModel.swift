@@ -20,6 +20,12 @@ final class CaptureViewModel {
 
     private(set) var cameraStatus: CameraStatus = .configuring
     private(set) var isRecording = false
+    // Wahr, solange ein Stopp-Tap noch auf den Dateiabschluss wartet — ein
+    // zweiter Tap in dieser Zeit würde sonst die wartende Continuation des
+    // ersten überschreiben (CameraService.stopRecording), die dann nie
+    // fortgesetzt wird (aus TrickCams Stopp-Koordinator übernommen, vereinfacht:
+    // EveryCam hat nur den Tipp-Stopp als Quelle).
+    private var isStoppingRecording = false
     // Nur gesetzt, während isRecording true ist — treibt die native
     // Text(timerInterval:)-Anzeige an (SPEC.md §7, Update aus TrickCam).
     private(set) var recordingStartDate: Date?
@@ -97,6 +103,9 @@ final class CaptureViewModel {
         self.cameraService = CameraService(settingsStore: settingsStore)
         self.cameraService.onRecordingInterrupted = { [weak self] url in
             Task { await self?.handleInterruptedRecording(url: url) }
+        }
+        self.cameraService.onRecordingFailed = { [weak self] in
+            self?.handleFailedRecording()
         }
     }
 
@@ -195,6 +204,9 @@ final class CaptureViewModel {
             }
         case .video:
             if isRecording {
+                guard !isStoppingRecording else { return }
+                isStoppingRecording = true
+                defer { isStoppingRecording = false }
                 await stopAndSave(collectionId: collectionId)
             } else {
                 await start(collectionId: collectionId)
@@ -326,6 +338,21 @@ final class CaptureViewModel {
         guard isRecording else { return }
         guard let collectionId = activeCollection?.id else { return }
         await saveRecordedCapture(url: url, collectionId: collectionId)
+    }
+
+    /// Die Aufnahme kam gar nicht zustande oder endete ohne verwertbare Datei
+    /// (CameraService.onRecordingFailed) — Aufnahme-Zustand zurücksetzen statt
+    /// endlos „läuft“ zu zeigen, und dem Nutzer den Fehler nennen.
+    private func handleFailedRecording() {
+        guard isRecording else { return }
+        isRecording = false
+        recordingStartDate = nil
+        lowStorageHint = false
+        UIApplication.shared.isIdleTimerDisabled = false
+        pendingCaptureId = nil
+        pendingRelativePath = nil
+        pendingPrimaryFileURL = nil
+        present(EveryCamError.recordingFailed(underlying: nil))
     }
 
     private func saveRecordedCapture(url: URL, collectionId: UUID) async {

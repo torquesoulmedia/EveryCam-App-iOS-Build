@@ -137,6 +137,37 @@ final class CameraService: NSObject {
     // sichern und das Zuordnungs-Panel zu öffnen.
     var onRecordingInterrupted: ((URL) -> Void)?
 
+    // Gegenstück dazu für Aufnahmen, die gar nicht erst zustande kamen oder
+    // ohne verwertbare Datei endeten (Session lief nicht, ProRes-Writer ließ
+    // sich nicht starten, Unterbrechung ohne vollständige Datei). Ohne diesen
+    // Rückruf blieb der Aufnahme-Zustand der UI sonst endlos auf „läuft“ stehen
+    // (aus TrickCams Robustheits-Fixes übernommen, SPEC.md §14.4).
+    var onRecordingFailed: (() -> Void)?
+
+    // Robustheit (Nutzerwunsch, 2026-12-18, aus TrickCam §3.4 übernommen) —
+    // reiner MainActor-Zustand, von keiner View gelesen. `isRecorderBusy` ist
+    // von startRecording() bis zum Dateiabschluss/Abbruch wahr und sperrt
+    // jeden Kamera-Umbau (Auflösung, Bildrate, Mikrofon, Codec-Pipeline): ein
+    // neues Session-Preset oder ein ausgetauschter Audio-Input mitten im Take
+    // kann die laufende Aufnahme abbrechen. Geänderte Werte werden stattdessen
+    // vorgemerkt und nach dem Take zusammenhängend aus den Einstellungen
+    // angewendet (der letzte gewinnt). `applied*` verhindert zudem Umbauten
+    // ohne Änderung — CaptureViews `.task(id:)` lief bei jedem Wiedererscheinen
+    // erneut und baute die Kamera grundlos um.
+    @ObservationIgnored private var isRecorderBusy = false
+    @ObservationIgnored private var hasDeferredSettingsReconcile = false
+    @ObservationIgnored private var appliedResolution: Resolution?
+    @ObservationIgnored private var appliedFrameRate: FrameRate?
+    @ObservationIgnored private var appliedAudioInputUID: String?
+    @ObservationIgnored private var hasAppliedAudioSelection = false
+
+    // Laufzeitfehler-Wiederherstellung (RuntimeErrorRestartPlanner).
+    @ObservationIgnored private var isSessionExpectedToRun = false
+    @ObservationIgnored private var pendingRuntimeRestart: RuntimeErrorRestartPlanner.Pending?
+    @ObservationIgnored private var runtimeRestartTask: Task<Void, Never>?
+    @ObservationIgnored private var lastRuntimeRestartAttempt: TimeInterval = 0
+    private static let runtimeRestartCooldown: TimeInterval = 2.0
+
     // @ObservationIgnored aus demselben Grund wie activeVideoInput oben.
     // nonisolated(unsafe), damit deinit (immer nonisolated) die Tokens ohne
     // Actor-Hop entfernen kann — reine Aufräumarbeit, kein Data-Race-Risiko.
@@ -187,7 +218,13 @@ final class CameraService: NSObject {
         } else {
             activeLensId = lensId(forZoomFactor: currentZoomFactor)
         }
+        appliedResolution = settingsStore.resolution
+        appliedFrameRate = settingsStore.frameRate
+        appliedAudioInputUID = audioUID
+        hasAppliedAudioSelection = true
+        isSessionExpectedToRun = true
         observeInterruptions()
+        observeRuntimeErrors()
         return .success
     }
 
@@ -366,6 +403,7 @@ final class CameraService: NSObject {
     /// MovieFileOutput (spec.md §12). Wird von CaptureView bei jeder
     /// Codec-Änderung aufgerufen und wirkt sofort auf die laufende Session.
     func updateVideoCodec(_ codec: VideoCodec) {
+        guard !isRecorderBusy else { hasDeferredSettingsReconcile = true; return }
         applyPipeline(useProRes: codec == .proRes422)
     }
 
@@ -427,6 +465,9 @@ final class CameraService: NSObject {
     /// Vorschau nötig. Ändert nur künftige Aufnahmen, bereits geschriebene
     /// Dateien bleiben unangetastet.
     func updateResolution(_ resolution: Resolution) {
+        guard resolution != appliedResolution else { return }
+        guard !isRecorderBusy else { hasDeferredSettingsReconcile = true; return }
+        appliedResolution = resolution
         // Ein neues Preset kann ein anderes activeFormat mit anderen
         // unterstützten Bildraten wählen — Bildrate danach erneut anwenden.
         let fps = settingsStore.frameRate.rawValue
@@ -444,6 +485,10 @@ final class CameraService: NSObject {
     }
 
     func updateAudioInput(uid: String?) {
+        guard !hasAppliedAudioSelection || uid != appliedAudioInputUID else { return }
+        guard !isRecorderBusy else { hasDeferredSettingsReconcile = true; return }
+        appliedAudioInputUID = uid
+        hasAppliedAudioSelection = true
         dispatchAudioInputUpdate(uid)
     }
 
@@ -460,6 +505,9 @@ final class CameraService: NSObject {
     }
 
     func updateFrameRate(_ frameRate: FrameRate) {
+        guard frameRate != appliedFrameRate else { return }
+        guard !isRecorderBusy else { hasDeferredSettingsReconcile = true; return }
+        appliedFrameRate = frameRate
         dispatchFrameRateUpdate(frameRate.rawValue)
     }
 
@@ -488,6 +536,18 @@ final class CameraService: NSObject {
             device.activeVideoMaxFrameDuration = duration
             device.unlockForConfiguration()
         } catch {}
+    }
+
+    /// Wendet nach dem Dateiabschluss an, was während des Takes vorgemerkt
+    /// wurde — jeweils der aktuelle Wunsch aus den Einstellungen, unveränderte
+    /// Werte bauen die Kamera nicht um (siehe updateResolution & Co.).
+    private func reconcileDeferredSettingsIfNeeded() {
+        guard hasDeferredSettingsReconcile, !isRecorderBusy else { return }
+        hasDeferredSettingsReconcile = false
+        updateResolution(settingsStore.resolution)
+        updateAudioInput(uid: settingsStore.audioInputUID)
+        updateFrameRate(settingsStore.frameRate)
+        updateVideoCodec(settingsStore.videoCodec)
     }
 
     // MARK: - Preview-Rotation
@@ -522,6 +582,7 @@ final class CameraService: NSObject {
     // MARK: - Aufnahme
 
     func startRecording(to url: URL) {
+        isRecorderBusy = true
         // Ausrichtung beim Start fixieren und für die Dauer des Takes halten
         // (spec.md §15.2) — gilt jetzt einheitlich für Single **und** Dual
         // (Update, spec.md §7.4): Dual unterstützt beide Ausrichtungen (Hochkant
@@ -594,9 +655,26 @@ final class CameraService: NSObject {
         guard videoDataOutput.availableVideoCodecTypesForAssetWriter(writingTo: .mov).contains(.proRes422),
               let videoSettings = videoDataOutput.recommendedVideoSettings(
                 forVideoCodecType: .proRes422, assetWriterOutputFileType: .mov
-              ) else { return }
+              ) else {
+            notifyRecordingStartFailed()
+            return
+        }
         let audioSettings = audioDataOutput.recommendedAudioSettingsForAssetWriter(writingTo: .mov)
-        try? proResRecorder.start(url: url, videoSettings: videoSettings, audioSettings: audioSettings)
+        do {
+            try proResRecorder.start(url: url, videoSettings: videoSettings, audioSettings: audioSettings)
+        } catch {
+            notifyRecordingStartFailed()
+        }
+    }
+
+    /// Meldet der UI, dass der ProRes-Writer gar nicht erst gestartet ist —
+    /// vorher blieb sie bis zum nächsten Stopp-Tap auf „Aufnahme läuft“ stehen.
+    nonisolated private func notifyRecordingStartFailed() {
+        Task { @MainActor in
+            self.isRecorderBusy = false
+            self.onRecordingFailed?()
+            self.reconcileDeferredSettingsIfNeeded()
+        }
     }
 
     func stopRecording() async throws -> URL {
@@ -624,9 +702,13 @@ final class CameraService: NSObject {
     /// dieselbe Continuation auf bzw. rettet den Clip, wenn die Aufnahme durch
     /// eine Systemunterbrechung statt durch einen Stopp-Tap endete (spec.md §15.6).
     private func finishProResRecording(_ result: Result<URL, Error>) {
+        isRecorderBusy = false
+        defer { reconcileDeferredSettingsIfNeeded() }
         guard let continuation = recordingContinuation else {
             if case .success(let url) = result {
                 onRecordingInterrupted?(url)
+            } else {
+                onRecordingFailed?()
             }
             return
         }
@@ -635,6 +717,8 @@ final class CameraService: NSObject {
     }
 
     private func finishRecording(url: URL, error: Error?) {
+        isRecorderBusy = false
+        defer { reconcileDeferredSettingsIfNeeded() }
         guard let continuation = recordingContinuation else {
             // Kein aktiver stopRecording()-Aufruf wartet -> die Session hat den
             // Take selbst beendet, z. B. durch eine Systemunterbrechung
@@ -647,6 +731,8 @@ final class CameraService: NSObject {
             }
             if successfullyFinished {
                 onRecordingInterrupted?(url)
+            } else {
+                onRecordingFailed?()
             }
             return
         }
@@ -787,6 +873,68 @@ final class CameraService: NSObject {
                 device.torchMode = .off
                 device.unlockForConfiguration()
             } catch {}
+        }
+    }
+
+    // MARK: - Laufzeitfehler (aus TrickCam übernommen, Nutzerwunsch 2026-12-18)
+
+    /// Nach `-11800`/`-11819` (siehe RuntimeErrorRestartPlanner) steht die
+    /// Session still und die Vorschau bleibt eingefroren, bis die App den
+    /// Vordergrund neu betritt — hier wird stattdessen einmal automatisch neu
+    /// gestartet, sobald das gefahrlos geht (App aktiv, kein laufender Take,
+    /// Mindestabstand zum letzten Versuch).
+    private func observeRuntimeErrors() {
+        notificationTokens.append(NotificationCenter.default.addObserver(forName: AVCaptureSession.runtimeErrorNotification, object: session, queue: nil) { [weak self] notification in
+            guard let self else { return }
+            let code = (notification.userInfo?[AVCaptureSessionErrorKey] as? NSError)?.code
+            Task { @MainActor in self.handleRuntimeError(code: code) }
+        })
+    }
+
+    private func handleRuntimeError(code: Int?) {
+        guard let code, RuntimeErrorRestartPlanner.isRecoverable(code: code) else { return }
+        pendingRuntimeRestart = RuntimeErrorRestartPlanner.newPending(code: code, now: ProcessInfo.processInfo.systemUptime)
+        guard runtimeRestartTask == nil else { return }
+        runtimeRestartTask = Task { [weak self] in await self?.runRuntimeRestartLoop() }
+    }
+
+    private func runRuntimeRestartLoop() async {
+        defer { runtimeRestartTask = nil }
+        while let pending = pendingRuntimeRestart {
+            let now = ProcessInfo.processInfo.systemUptime
+            let state = RuntimeErrorRestartPlanner.State(
+                now: now,
+                isRunning: session.isRunning,
+                isExpectedToRun: isSessionExpectedToRun,
+                isAppActive: UIApplication.shared.applicationState == .active,
+                isRecorderBusy: isRecorderBusy,
+                isConfigurationOpen: false,
+                isRestartInFlight: false,
+                lastRestartAttempt: lastRuntimeRestartAttempt,
+                restartCooldown: Self.runtimeRestartCooldown
+            )
+            let (decision, updated) = RuntimeErrorRestartPlanner.decide(pending, state)
+            switch decision {
+            case .waitForStop:
+                pendingRuntimeRestart = updated
+                try? await Task.sleep(for: .milliseconds(250))
+            case .wait(_, let recheckAfter):
+                pendingRuntimeRestart = updated
+                try? await Task.sleep(for: .seconds(recheckAfter))
+            case .restartNow:
+                lastRuntimeRestartAttempt = now
+                pendingRuntimeRestart = nil
+                dispatchSessionRestart()
+            case .notNeeded, .alreadyRunningAgain, .notExpected:
+                pendingRuntimeRestart = nil
+            }
+        }
+    }
+
+    nonisolated private func dispatchSessionRestart() {
+        sessionQueue.async {
+            guard !self.session.isRunning else { return }
+            self.session.startRunning()
         }
     }
 

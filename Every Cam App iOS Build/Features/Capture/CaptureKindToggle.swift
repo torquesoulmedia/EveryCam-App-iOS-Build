@@ -46,6 +46,7 @@ struct CaptureKindToggle: View {
                 .background(isActive ? Theme.textPrimary : Color.clear)
                 .clipShape(Capsule())
         }
+        .buttonStyle(ShapedControlButtonStyle())
         .accessibilityLabel(accessibilityLabel)
         .accessibilityAddTraits(isActive ? [.isSelected] : [])
     }

@@ -42,6 +42,7 @@ struct ModeToggle: View {
                 .background(isActive ? Theme.surfacePanel : Color.clear)
                 .clipShape(Capsule())
         }
+        .buttonStyle(ShapedControlButtonStyle())
         .accessibilityLabel(accessibilityLabel)
         .accessibilityAddTraits(isActive ? [.isSelected] : [])
     }

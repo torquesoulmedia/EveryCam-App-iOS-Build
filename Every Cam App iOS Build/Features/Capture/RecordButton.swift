@@ -16,7 +16,10 @@ struct RecordButton: View {
     // alle drei Maße bleiben zueinander proportional, damit der
     // Kreis-zu-Quadrat-Formwechsel exakt wie zuvor aussieht, nur größer.
     private static let sizeScale: CGFloat = 1.09 * 1.09
-    private let outerDiameter: CGFloat = 72 * sizeScale
+    // Nicht privat: CaptureControlsRow gleicht damit seinen Versatz an die
+    // jetzt ehrliche Layout-Größe an (siehe unten).
+    static let outerDiameter: CGFloat = 72 * sizeScale
+    private var outerDiameter: CGFloat { Self.outerDiameter }
     private let restDiameter: CGFloat = 60 * sizeScale
     private let squareSide: CGFloat = 32 * sizeScale
     private let squareCornerRadius: CGFloat = 8 * sizeScale
@@ -37,9 +40,14 @@ struct RecordButton: View {
                     .fill(isEnabled ? Theme.actionRecord : Theme.textSecondary)
                     .frame(width: isSquare ? squareSide : restDiameter, height: isSquare ? squareSide : restDiameter)
             }
-            .frame(width: Layout.minTapTarget, height: Layout.minTapTarget)
+            // Layout- und Tippfläche = sichtbarer Ring (Nutzerwunsch, aus
+            // TrickCam übernommen, dort Fix vom 2026-08-12): vorher nur
+            // 44 pt, obwohl der sichtbare Ring ~86 pt misst — ein Tipp
+            // daneben (aber noch auf dem Ring) löste nichts aus.
+            .frame(width: outerDiameter, height: outerDiameter)
             .contentShape(Rectangle())
         }
+        .buttonStyle(ShapedControlButtonStyle())
         .disabled(!isEnabled)
         .animation(.easeInOut(duration: 0.15), value: isSquare)
         .accessibilityLabel(accessibilityLabel)

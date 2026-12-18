@@ -64,6 +64,7 @@ struct CaptureTopBar: View {
                     .foregroundStyle(Theme.textPrimary)
                     .frame(width: Layout.minTapTarget, height: Layout.minTapTarget)
             }
+            .buttonStyle(ShapedControlButtonStyle())
             .accessibilityLabel(isTorchOn ? "Blitz ausschalten" : "Blitz einschalten")
         case .photo:
             // Ausgeblendet statt permanent deaktiviert (Feature-Detection,

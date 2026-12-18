@@ -75,9 +75,12 @@ struct CaptureControlsRow: View {
             // Foto/Video-/Sammlungen-Zeile darunter, wo jetzt der
             // Kamera-Flip-Button sitzt. Erste Schätzung anhand des
             // Screenshots, nicht am Gerät nachgemessen — bei Bedarf mit
-            // neuem Screenshot nachjustieren.
+            // neuem Screenshot nachjustieren. Seit der Tippflächen-Korrektur
+            // (RecordButton misst jetzt seinen sichtbaren Ring statt 44 pt)
+            // wandert der Mittelpunkt ohne Ausgleich nach unten — der zweite
+            // Summand hält die sichtbare Position exakt wie zuvor.
             RecordButton(captureKind: captureKind, isRecording: isRecording, isEnabled: canRecord, action: onRecordTap)
-                .offset(y: -16)
+                .offset(y: -16 - (RecordButton.outerDiameter - Layout.minTapTarget) / 2)
 
             if isCameraReady {
                 VStack(spacing: Layout.spacingM) {
@@ -88,6 +91,7 @@ struct CaptureControlsRow: View {
                                     .foregroundStyle(Theme.textPrimary)
                                     .frame(width: iconSize, height: iconSize)
                             }
+                            .buttonStyle(ShapedControlButtonStyle())
                             .accessibilityLabel("Einstellungen öffnen")
 
                             // Nur im Dual-Video-Modus — zeigt den konkreten
@@ -118,6 +122,7 @@ struct CaptureControlsRow: View {
                                     .foregroundStyle(Theme.textPrimary)
                                     .frame(width: iconSize, height: iconSize)
                             }
+                            .buttonStyle(ShapedControlButtonStyle())
                             .accessibilityLabel("Neue Sammlung anlegen")
 
                             if hasActiveCollection {
@@ -126,6 +131,7 @@ struct CaptureControlsRow: View {
                                         .foregroundStyle(Theme.textPrimary)
                                         .frame(width: iconSize, height: iconSize)
                                 }
+                                .buttonStyle(ShapedControlButtonStyle())
                                 .accessibilityLabel("Tags verwalten")
                             }
                         }
@@ -161,6 +167,7 @@ struct CaptureControlsRow: View {
                                     .foregroundStyle(Theme.textPrimary)
                                     .frame(width: Layout.minTapTarget, height: Layout.minTapTarget)
                             }
+                            .buttonStyle(ShapedControlButtonStyle())
                             .background(.ultraThinMaterial, in: Circle())
                             .overlay(Circle().stroke(Theme.borderSubtle, lineWidth: 1))
                             .accessibilityLabel(cameraPosition == .back ? "Zur Frontkamera wechseln" : "Zur Rückkamera wechseln")

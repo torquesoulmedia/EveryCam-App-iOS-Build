@@ -46,6 +46,7 @@ struct PhotoFlashControl: View {
             .background(isActive ? Theme.textPrimary : Color.clear)
             .clipShape(Capsule())
         }
+        .buttonStyle(ShapedControlButtonStyle())
         .accessibilityLabel(accessibilityLabel)
     }
 

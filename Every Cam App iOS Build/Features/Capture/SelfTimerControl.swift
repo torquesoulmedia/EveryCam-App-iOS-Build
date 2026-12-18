@@ -47,6 +47,7 @@ struct SelfTimerControl: View {
             .background(isActive ? Theme.textPrimary : Color.clear)
             .clipShape(Capsule())
         }
+        .buttonStyle(ShapedControlButtonStyle())
         .disabled(!isEnabled)
         .opacity(isEnabled ? 1 : 0.4)
         .accessibilityLabel(accessibilityLabel)
