@@ -15,6 +15,9 @@ struct OnboardingOverlay: View {
     let onFinished: () -> Void
 
     @State private var stepIndex = 0
+    // Gemessene Kartenhöhe — für die seitliche Platzierung im Querformat, wo
+    // die Karte vertikal am Icon zentriert und an den Rand geklemmt wird.
+    @State private var cardHeight: CGFloat = 220
 
     private var steps: [OnboardingStep] { OnboardingStep.allCases }
     private var currentStep: OnboardingStep { steps[stepIndex] }
@@ -73,7 +76,38 @@ struct OnboardingOverlay: View {
 
     // Unterhalb des Icons, sofern darunter mehr Platz ist als darüber — sonst
     // oberhalb. Bündig am Icon-Rahmen statt über geschätzte Abstände.
+    @ViewBuilder
     private func tooltipCard(near anchor: CGRect, in size: CGSize) -> some View {
+        if size.width > size.height {
+            sideCard(near: anchor, in: size)
+        } else {
+            verticalCard(near: anchor, in: size)
+        }
+    }
+
+    // Querformat (Nutzerwunsch, 2026-12-19): oberhalb/unterhalb des Icons ist
+    // bei ~400 pt Höhe kein Platz für die Karte — sie sitzt stattdessen
+    // seitlich (auf der Seite mit mehr Platz), vertikal am Icon zentriert und
+    // an den Rand geklemmt.
+    private func sideCard(near anchor: CGRect, in size: CGSize) -> some View {
+        let cardWidth = min(Self.cardMaxWidth, size.width / 2 - 2 * Self.edgeInset)
+        let gap = Layout.spacingM / 2 + Self.cardGap
+        let placeRight = size.width - anchor.maxX >= anchor.minX
+        let centerX = placeRight
+            ? anchor.maxX + gap + cardWidth / 2
+            : anchor.minX - gap - cardWidth / 2
+        let minY = Self.edgeInset + cardHeight / 2
+        let maxY = size.height - Self.edgeInset - cardHeight / 2
+        let centerY = min(max(anchor.midY, minY), max(minY, maxY))
+        return card(width: cardWidth)
+            .background(GeometryReader { proxy in
+                Color.clear.onAppear { cardHeight = proxy.size.height }
+                    .onChange(of: proxy.size.height) { _, height in cardHeight = height }
+            })
+            .position(x: centerX, y: centerY)
+    }
+
+    private func verticalCard(near anchor: CGRect, in size: CGSize) -> some View {
         let cardWidth = min(Self.cardMaxWidth, size.width - 2 * Self.edgeInset)
         let leading = min(max(anchor.midX - cardWidth / 2, Self.edgeInset), size.width - cardWidth - Self.edgeInset)
         let showBelow = size.height - anchor.maxY >= anchor.minY

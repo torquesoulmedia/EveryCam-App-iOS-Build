@@ -145,42 +145,50 @@ enum HandbuchContent {
                 "Blitz-Button oben links.",
                 "Rotationssperre rechts neben Blitz (und Timer) — hält die Oberfläche in der aktuellen Haltung.",
                 "Während einer laufenden Videoaufnahme erscheint direkt über dem Aufnahmeknopf eine Zeitanzeige mit rotem Rahmen, die die Aufnahmedauer hochzählt.",
-                "Während einer Videoaufnahme umrandet ein dünner roter Rahmen den Bildschirm (abschaltbar unter Einstellungen → Aufnahme). Ohne laufende Aufnahme zeigt derselbe Platz über dem Aufnahmeknopf eine Miniatur der letzten Aufnahme — tippen öffnet sie."
+                "Während einer Videoaufnahme umrandet ein dünner roter Rahmen den Bildschirm (abschaltbar unter Einstellungen → Aufnahme). Ohne laufende Aufnahme zeigt derselbe Platz über dem Aufnahmeknopf eine Miniatur der letzten Aufnahme — tippen öffnet sie.",
+                "**Querformat:** Beim Drehen des Geräts ordnet sich der Aufnahme-Bildschirm neu an — Auslöser rechts in der Mitte, die Objektive als Spalte daneben, das Zuordnungs-Panel mittig über der Vorschau. Während einer Videoaufnahme (und bei aktiver Rotationssperre) bleibt die Oberfläche eingefroren."
             ], en: [
                 "Flash button, top left.",
                 "Rotation lock next to the flash (and timer) — keeps the interface in its current orientation.",
                 "While a video is recording, a capsule with a red border appears directly above the record button, counting up the elapsed recording time.",
-                "During a video recording a thin red border surrounds the screen (can be switched off under Settings → Capture). When nothing is recording, the same spot above the record button shows a thumbnail of the last capture — tap it to open it."
+                "During a video recording a thin red border surrounds the screen (can be switched off under Settings → Capture). When nothing is recording, the same spot above the record button shows a thumbnail of the last capture — tap it to open it.",
+                "**Landscape:** when you turn the device, the capture screen rearranges itself — record button on the right in the middle, the lenses as a column beside it, the assignment panel centered over the preview. During a video recording (and with rotation lock on) the interface stays frozen."
             ], es: [
                 "Botón de flash arriba a la izquierda.",
                 "Bloqueo de rotación junto al flash (y el temporizador) — mantiene la interfaz en su orientación actual.",
                 "Mientras se graba un video aparece justo encima del botón de grabación una cápsula con borde rojo que cuenta el tiempo de grabación transcurrido.",
-                "Durante una grabación de video, un fino borde rojo rodea la pantalla (se puede desactivar en Ajustes → Grabación). Cuando no se graba, ese mismo sitio sobre el botón de grabación muestra una miniatura de la última grabación — tócala para abrirla."
+                "Durante una grabación de video, un fino borde rojo rodea la pantalla (se puede desactivar en Ajustes → Grabación). Cuando no se graba, ese mismo sitio sobre el botón de grabación muestra una miniatura de la última grabación — tócala para abrirla.",
+                "**Horizontal:** al girar el dispositivo, la pantalla de captura se reorganiza — botón de grabación a la derecha en el centro, los objetivos como columna a su lado y el panel de asignación centrado sobre la vista previa. Durante una grabación de video (y con el bloqueo de rotación activo) la interfaz permanece fija."
             ], pt: [
                 "Botão de flash no canto superior esquerdo.",
                 "Bloqueio de rotação ao lado do flash (e do timer) — mantém a interface na orientação atual.",
                 "Enquanto um vídeo está sendo gravado, aparece diretamente acima do botão de gravação uma cápsula com borda vermelha que conta o tempo de gravação decorrido.",
-                "Durante uma gravação de vídeo, uma borda vermelha fina contorna a tela (pode ser desativada em Ajustes → Gravação). Sem gravação em andamento, o mesmo lugar acima do botão de gravação mostra uma miniatura da última gravação — toque para abri-la."
+                "Durante uma gravação de vídeo, uma borda vermelha fina contorna a tela (pode ser desativada em Ajustes → Gravação). Sem gravação em andamento, o mesmo lugar acima do botão de gravação mostra uma miniatura da última gravação — toque para abri-la.",
+                "**Paisagem:** ao girar o dispositivo, a tela de captura se reorganiza — botão de gravação à direita no centro, as lentes em coluna ao lado e o painel de atribuição centralizado sobre a pré-visualização. Durante uma gravação de vídeo (e com o bloqueio de rotação ativo) a interface permanece fixa."
             ], fr: [
                 "Bouton flash en haut à gauche.",
                 "Verrouillage de la rotation à côté du flash (et du minuteur) — maintient l'interface dans son orientation actuelle.",
                 "Pendant l'enregistrement d'une vidéo, une pastille à bordure rouge apparaît directement au-dessus du bouton d'enregistrement et affiche le temps écoulé.",
-                "Pendant un enregistrement vidéo, un fin cadre rouge entoure l'écran (désactivable dans Réglages → Capture). Sans enregistrement, le même emplacement au-dessus du bouton d'enregistrement affiche une miniature de la dernière capture — un toucher l'ouvre."
+                "Pendant un enregistrement vidéo, un fin cadre rouge entoure l'écran (désactivable dans Réglages → Capture). Sans enregistrement, le même emplacement au-dessus du bouton d'enregistrement affiche une miniature de la dernière capture — un toucher l'ouvre.",
+                "**Paysage :** lorsque vous tournez l'appareil, l'écran de capture se réorganise — bouton d'enregistrement à droite au centre, les objectifs en colonne à côté, le panneau d'attribution centré sur l'aperçu. Pendant un enregistrement vidéo (et avec le verrouillage de la rotation activé), l'interface reste figée."
             ], it: [
                 "Pulsante flash in alto a sinistra.",
                 "Blocco della rotazione accanto al flash (e al timer) — mantiene l'interfaccia nell'orientamento attuale.",
                 "Durante la registrazione di un video, appare direttamente sopra il pulsante di registrazione una capsula con bordo rosso che conta il tempo di registrazione trascorso.",
-                "Durante la registrazione di un video, una sottile cornice rossa circonda lo schermo (disattivabile in Impostazioni → Acquisizione). Senza registrazione in corso, lo stesso punto sopra il pulsante di registrazione mostra la miniatura dell'ultima acquisizione — toccala per aprirla."
+                "Durante la registrazione di un video, una sottile cornice rossa circonda lo schermo (disattivabile in Impostazioni → Acquisizione). Senza registrazione in corso, lo stesso punto sopra il pulsante di registrazione mostra la miniatura dell'ultima acquisizione — toccala per aprirla.",
+                "**Orizzontale:** quando ruoti il dispositivo, la schermata di acquisizione si riorganizza — pulsante di registrazione a destra al centro, gli obiettivi in colonna accanto, il pannello di assegnazione centrato sull'anteprima. Durante la registrazione di un video (e con il blocco della rotazione attivo) l'interfaccia resta ferma."
             ], nl: [
                 "Flitsknop linksboven.",
                 "Rotatievergrendeling naast de flitser (en timer) — houdt de interface in de huidige stand.",
                 "Tijdens een lopende video-opname verschijnt direct boven de opnameknop een tijdsindicator met rode rand die de verstreken opnametijd optelt.",
-                "Tijdens een video-opname omgeeft een dunne rode rand het scherm (uit te schakelen onder Instellingen → Opname). Zonder lopende opname toont dezelfde plek boven de opnameknop een miniatuur van de laatste opname — tikken opent hem."
+                "Tijdens een video-opname omgeeft een dunne rode rand het scherm (uit te schakelen onder Instellingen → Opname). Zonder lopende opname toont dezelfde plek boven de opnameknop een miniatuur van de laatste opname — tikken opent hem.",
+                "**Liggend:** als je het toestel draait, rangschikt het opnamescherm zich opnieuw — opnameknop rechts in het midden, de lenzen als kolom ernaast, het toewijzingspaneel gecentreerd boven de voorvertoning. Tijdens een video-opname (en met rotatievergrendeling aan) blijft de interface vastgezet."
             ], pl: [
                 "Przycisk lampy błyskowej w lewym górnym rogu.",
                 "Blokada obrotu obok lampy błyskowej (i timera) — utrzymuje interfejs w bieżącym położeniu.",
                 "Podczas trwającego nagrywania wideo bezpośrednio nad przyciskiem nagrywania pojawia się kapsuła z czerwoną obwódką, odliczająca upływający czas nagrania.",
-                "Podczas nagrywania wideo cienka czerwona ramka otacza ekran (można wyłączyć w Ustawienia → Ujęcie). Gdy nic się nie nagrywa, to samo miejsce nad przyciskiem nagrywania pokazuje miniaturę ostatniego ujęcia — dotknięcie otwiera ją."
+                "Podczas nagrywania wideo cienka czerwona ramka otacza ekran (można wyłączyć w Ustawienia → Ujęcie). Gdy nic się nie nagrywa, to samo miejsce nad przyciskiem nagrywania pokazuje miniaturę ostatniego ujęcia — dotknięcie otwiera ją.",
+                "**Tryb poziomy:** po obróceniu urządzenia ekran nagrywania układa się na nowo — przycisk nagrywania po prawej pośrodku, obiektywy jako kolumna obok, panel przypisywania wyśrodkowany nad podglądem. Podczas nagrywania wideo (i przy włączonej blokadzie obrotu) interfejs pozostaje zablokowany."
             ]),
             .heading(de: "Objektivauswahl (Leiste oberhalb des Aufnahmeknopfs)", en: "Lens picker (bar above the record button)", es: "Selector de objetivo (barra encima del botón de grabación)", pt: "Seletor de lente (barra acima do botão de gravação)", fr: "Sélecteur d'objectif (barre au-dessus du bouton d'enregistrement)", it: "Selettore obiettivo (barra sopra il pulsante di registrazione)", nl: "Lenskeuze (balk boven de opnameknop)", pl: "Wybór obiektywu (pasek nad przyciskiem nagrywania)"),
             .bullets(de: [

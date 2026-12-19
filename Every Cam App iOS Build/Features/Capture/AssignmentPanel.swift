@@ -12,6 +12,9 @@ import SwiftUI
 // umbrechenden Layout (SPEC.md §9.1).
 struct AssignmentPanel: View {
     let tags: [Tag]
+    // Querformat (Nutzerwunsch, 2026-12-19): als Overlay über der Vorschau in
+    // fester Breite statt über die volle Breite aufgespannt.
+    var fixedWidth: CGFloat?
     let onAssign: (Tag) -> Void
 
     // Viele-Tags-UI (SPEC.md §16 Annahme #4, Phase 7): das Panel sitzt ohne
@@ -53,12 +56,13 @@ struct AssignmentPanel: View {
             }
         }
         .padding(Layout.spacingM)
+        .frame(width: fixedWidth)
         // Schwarz statt surface.panel für besseren Kontrast gegen die
         // Kamera-Vorschau — background.primary ist bereits das dunkelste
         // vorhandene Token, kein neuer Hex-Wert nötig.
         .background(Theme.backgroundPrimary)
         .clipShape(RoundedRectangle(cornerRadius: Layout.cornerRadius))
-        .padding(.horizontal, Layout.spacingM)
+        .padding(.horizontal, fixedWidth == nil ? Layout.spacingM : 0)
     }
 }
 

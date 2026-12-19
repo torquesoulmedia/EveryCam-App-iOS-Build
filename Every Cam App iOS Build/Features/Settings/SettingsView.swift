@@ -117,6 +117,11 @@ struct SettingsView: View {
                     linkRow(title: "Datenschutzerklärung")
                 }
                 .accessibilityLabel("Datenschutzerklärung öffnen")
+                // Regionsneutrale App-Store-URL (ohne Ländercode), damit der Link
+                // in jedem Store funktioniert; ShareLink zeigt die App-Vorschau.
+                ShareLink(item: Self.appStoreURL) {
+                    linkRow(title: "App empfehlen", systemImage: "square.and.arrow.up")
+                }
             }
             .listRowBackground(Theme.surfacePanel)
 
@@ -187,15 +192,16 @@ struct SettingsView: View {
     // in App Store Connect hinterlegt.
     private static let supportURL = URL(string: "https://torquesoulmedia.github.io/EveryCam-App-Privacy/support.html")!
     private static let privacyURL = URL(string: "https://torquesoulmedia.github.io/EveryCam-App-Privacy/")!
+    private static let appStoreURL = URL(string: "https://apps.apple.com/app/id6795910985")!
 
-    private func linkRow(title: LocalizedStringKey) -> some View {
+    private func linkRow(title: LocalizedStringKey, systemImage: String = "arrow.up.right") -> some View {
         HStack {
             Text(title)
                 .foregroundStyle(Theme.textPrimary)
             Spacer()
             // Dezentes „öffnet extern"-Zeichen statt des Hosts: der war bei
             // beiden Zeilen identisch und kürzte „Datenschutzerklärung" ab.
-            Image(systemName: "arrow.up.right")
+            Image(systemName: systemImage)
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(Theme.textSecondary)
                 .accessibilityHidden(true)

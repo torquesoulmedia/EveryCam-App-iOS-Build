@@ -30,11 +30,21 @@ struct LensPickerPanel: View {
     // die Funktion dahinter.
     let isZoomLocked: Bool
     let zoomLockOrigin: String?
+    // Querformat (Nutzerwunsch, 2026-12-19): die Objektive stehen als Spalte
+    // links neben dem Auslöser statt als Zeile darüber — im Querformat fehlt
+    // die Höhe, nicht die Breite. Reihenfolge und Verhalten bleiben gleich.
+    var isLandscape = false
     let onSelectLens: (LensOption) -> Void
     let onToggleZoomLock: () -> Void
 
+    private var stack: AnyLayout {
+        isLandscape
+            ? AnyLayout(VStackLayout(spacing: Layout.spacingS))
+            : AnyLayout(HStackLayout(spacing: Layout.spacingS))
+    }
+
     var body: some View {
-        HStack(spacing: Layout.spacingS) {
+        stack {
             if lenses.contains(where: { $0.id == "0.5x" }) {
                 // Aktivieren geht nur von 0.5x/1x aus, Deaktivieren dagegen
                 // immer — sonst könnte man sich im 1x-Fall (frei nach oben

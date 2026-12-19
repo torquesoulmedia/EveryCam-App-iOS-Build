@@ -32,6 +32,11 @@ struct CaptureView: View {
     @State private var isShowingSettings = false
     @State private var isShowingLastCapture = false
     @State private var onboardingAnchors: [OnboardingStep: CGRect] = [:]
+    // Querformat (Nutzerwunsch, 2026-12-19): auf dem iPhone ist die vertikale
+    // Größenklasse im Querformat .compact — iPad bleibt beim Hochformat-Layout.
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @State private var landscapeLeftEdgeMaxX: CGFloat = -.infinity
+    @State private var landscapeRightGroupMinX: CGFloat = .infinity
     @State private var isShowingOnboarding = false
     // Siehe ControlsAreaTopYKey — Default .infinity, solange noch nicht
     // gemessen, schränkt also anfangs nichts ein.
@@ -53,6 +58,8 @@ struct CaptureView: View {
             && !isShowingSettings
     }
 
+    private var isLandscape: Bool { verticalSizeClass == .compact }
+
     private var canRecord: Bool {
         viewModel.cameraStatus == .ready && appState.activeCollectionId != nil && !viewModel.isCapturingPhoto
     }
@@ -66,7 +73,9 @@ struct CaptureView: View {
                     service: viewModel.cameraService,
                     onFocusTap: { point in showFocusIndicator(at: point) },
                     onFocusLock: { point in lockedPoint = point },
-                    focusableAreaMaxY: controlsAreaTopY
+                    focusableAreaMaxY: isLandscape ? .infinity : controlsAreaTopY,
+                    focusableAreaMinX: isLandscape ? landscapeLeftEdgeMaxX : -.infinity,
+                    focusableAreaMaxX: isLandscape ? landscapeRightGroupMinX : .infinity
                 )
                 .ignoresSafeArea()
 
@@ -142,170 +151,28 @@ struct CaptureView: View {
                 NavigationSwipeIndicator()
             }
 
-            VStack {
-                if viewModel.cameraStatus == .ready {
-                    // ZStack statt .overlay (Bugfix, 2026-07-30): .overlay
-                    // vergrößert die Layout-Höhe des Trägers NICHT, egal wie
-                    // groß sein Inhalt ist — CaptureTopBar selbst ist nur
-                    // ~52pt hoch, der seit 2026-07-30 auf 76pt vergrößerte
-                    // AssignmentToggleButton ragte deshalb visuell weit über
-                    // das von der VStack gemessene Ende von CaptureTopBar
-                    // hinaus. Das nächste VStack-Element (AssignmentPanel)
-                    // begann dadurch bereits innerhalb dieses überhängenden
-                    // Bereichs und überzeichnete die untere Hälfte des
-                    // Tag-Buttons (per Screenshot belegt — der vorherige
-                    // .overlay-Fix behob nur die horizontale Kapsel-
-                    // Überlappung, nicht dieses Höhenproblem). Ein ZStack
-                    // meldet dagegen die tatsächliche Höhe des größten Kindes
-                    // nach außen, wodurch AssignmentPanel jetzt korrekt erst
-                    // unterhalb des kompletten Tag-Buttons beginnt.
-                    ZStack(alignment: .top) {
-                        CaptureTopBar(
-                            captureKind: viewModel.captureKind,
-                            isTorchOn: viewModel.cameraService.isTorchOn,
-                            isPhotoFlashAvailable: viewModel.cameraService.isPhotoFlashAvailable,
-                            photoFlashMode: viewModel.cameraService.photoFlashMode,
-                            selfTimerDuration: viewModel.selfTimerDuration,
-                            isSelfTimerControlEnabled: !viewModel.isRecording && !viewModel.isCapturingPhoto && viewModel.countdownRemaining == nil,
-                            isRotationLockEnabled: settingsStore.isRotationLockEnabled,
-                            onToggleTorch: { viewModel.cameraService.toggleTorch() },
-                            onSelectPhotoFlashMode: { viewModel.cameraService.setPhotoFlashMode($0) },
-                            onSelectSelfTimer: { viewModel.setSelfTimer($0) },
-                            onToggleRotationLock: { viewModel.cameraService.toggleRotationLock() }
-                        )
-                        // Etwas Abstand zur Bildschirmoberkante (Bugfix,
-                        // Nutzerwunsch, 2026-07-29) — zuvor saß die obere Reihe
-                        // direkt an der oberen Sicherheitszone, während die
-                        // untere Reihe durch CaptureBottomAccessoryRows
-                        // `.padding(.bottom, Layout.spacingM)` spürbar mehr Luft
-                        // zur unteren Bildschirmkante hatte. Derselbe
-                        // Abstandswert hier sorgt für ein symmetrisches Bild oben
-                        // wie unten.
-                        .padding(.top, Layout.spacingM)
-
-                        // Obere rechte Ecke statt oben mittig (Nutzerwunsch,
-                        // 2026-08-02) — der Platz dort ist seit dem Wegfall der
-                        // Bildrate-/Auflösungs-Anzeige frei. `.frame(maxWidth:
-                        // .infinity, alignment: .trailing)` schiebt den Button
-                        // an die rechte Kante des ZStack, `.padding(.trailing,
-                        // spacingS)` gleicht CaptureTopBars eigenes
-                        // Innen-Padding aus, damit beide Kapseln bündig mit
-                        // derselben Kante abschließen. Der Top-Versatz ist
-                        // relativ zum selben ZStack-Ursprung wie CaptureTopBars
-                        // eigener spacingM-Versatz, exakter Wert seit der
-                        // Positions-/Größenänderung noch nicht am Gerät
-                        // nachjustiert (vorheriger Wert von der alten mittigen
-                        // Position übernommen, siehe Git-Historie).
-                        if appState.activeCollectionId != nil {
-                            AssignmentToggleButton(
-                                isExpanded: viewModel.isAssignmentPanelExpanded,
-                                unsortedCount: viewModel.unsortedCount,
-                                onToggle: { viewModel.toggleAssignmentPanel() }
-                            )
-                            .onboardingAnchor(.assignmentTrigger)
-                            .frame(maxWidth: .infinity, alignment: .trailing)
-                            .padding(.trailing, Layout.spacingS)
-                            .padding(.top, Layout.spacingM + 8)
-                        }
-                    }
-                }
-
-                if appState.activeCollectionId != nil && viewModel.isAssignmentPanelExpanded {
-                    AssignmentPanel(
-                        tags: viewModel.activeCollection?.tags ?? [],
-                        onAssign: { tag in Task { await viewModel.assign(to: tag) } }
-                    )
-                    .padding(.top, Layout.spacingS)
-                }
-
-                Spacer()
-
-                // Reine Messmarke (siehe ControlsAreaTopYKey oben) — keine
-                // eigene Höhe, damit sich am Layout nichts ändert.
-                Color.clear
-                    .frame(height: 0)
-                    .background(
-                        GeometryReader { geometry in
-                            Color.clear.preference(key: ControlsAreaTopYKey.self, value: geometry.frame(in: .global).minY)
-                        }
-                    )
-
-                CaptureHints(
+            if isLandscape {
+                CaptureLandscapeLayout(
+                    viewModel: viewModel,
                     hasActiveCollection: appState.activeCollectionId != nil,
-                    hasAnyCollections: viewModel.hasAnyCollections,
-                    isProcessingCrop: viewModel.isProcessingCrop,
-                    isLowOnStorage: viewModel.lowStorageHint
-                )
-
-                // Direkt über dem Start-/Stopp-Knopf statt oben mittig — dort
-                // kollidierte die Anzeige potenziell mit dem
-                // Zuordnungs-Pfeil; das Panel selbst verschwindet ohnehin
-                // automatisch bei Aufnahmestart.
-                if viewModel.isRecording, let startDate = viewModel.recordingStartDate {
-                    RecordingTimerBadge(startDate: startDate)
-                        .padding(.bottom, Layout.spacingS)
-                        .transition(.opacity)
-                        .animation(Layout.panelAnimation, value: viewModel.isRecording)
-                } else if viewModel.cameraStatus == .ready, let item = viewModel.lastCaptureItem {
-                    // Miniatur der letzten Aufnahme im selben Slot, solange
-                    // keine Aufnahme läuft.
-                    LastCaptureBadge(
-                        item: item,
-                        loadThumbnail: { await viewModel.thumbnailURL(for: item) },
-                        onTap: { isShowingLastCapture = true }
-                    )
-                    .padding(.bottom, Layout.spacingS)
-                }
-
-                // Objektivauswahl oberhalb des Aufnahmeknopfs statt darunter
-                // (aus TrickCam übernommen — siehe CaptureControlsRow).
-                if viewModel.cameraStatus == .ready {
-                    CaptureBottomAccessoryRow(
-                        lenses: viewModel.cameraService.availableLenses,
-                        activeLensId: viewModel.cameraService.activeLensId,
-                        isLensSelectionEnabled: !viewModel.isRecording && viewModel.countdownRemaining == nil,
-                        isZoomLocked: viewModel.cameraService.isZoomLocked,
-                        zoomLockOrigin: viewModel.cameraService.zoomLockOrigin,
-                        onSelectLens: { lens in viewModel.selectLens(lens) },
-                        onToggleZoomLock: { viewModel.toggleZoomLock() }
-                    )
-                    // Mehr Luft zum Aufnahmeknopf darunter (aus TrickCam
-                    // übernommen).
-                    .padding(.bottom, Layout.spacingM)
-                    // 15pt nach oben versetzt (Nutzerwunsch, 2026-07-30) —
-                    // reiner Versatz wie beim Foto/Video-/Sammlungen-Offset
-                    // in CaptureControlsRow, beeinflusst den Layout-Fluss der
-                    // übrigen Reihen nicht.
-                    .offset(y: -15)
-                }
-
-                CaptureControlsRow(
-                    isRecording: viewModel.isRecording,
                     canRecord: canRecord,
-                    isCameraReady: viewModel.cameraStatus == .ready,
-                    recordingMode: viewModel.recordingMode,
-                    captureKind: viewModel.captureKind,
-                    isCapturingPhoto: viewModel.isCapturingPhoto,
-                    isSelfTimerCountingDown: viewModel.countdownRemaining != nil,
-                    hasActiveCollection: appState.activeCollectionId != nil,
-                    isCropGuideVisible: viewModel.isCropGuideVisible,
-                    isCompositionGridVisible: viewModel.isCompositionGridVisible,
-                    cameraPosition: viewModel.cameraService.cameraPosition,
-                    isFrontCameraAvailable: viewModel.cameraService.isFrontCameraAvailable,
-                    isCameraSwitchEnabled: !viewModel.isRecording,
-                    onRecordTap: { Task { await viewModel.toggleRecording(activeCollectionId: appState.activeCollectionId) } },
-                    onSelectCaptureKind: { viewModel.setCaptureKind($0) },
-                    onNewCollection: { isShowingNewCollectionSheet = true },
-                    onManageTags: { isShowingTagManagement = true },
-                    onOpenSettings: { isShowingSettings = true },
-                    onOpenCollections: { appState.activeTab = .collections },
-                    onToggleCropGuide: { viewModel.toggleCropGuide() },
-                    onToggleCompositionGrid: { viewModel.toggleCompositionGrid() },
-                    onToggleCameraPosition: { viewModel.toggleCameraPosition() }
+                    isRotationLockEnabled: settingsStore.isRotationLockEnabled,
+                    actions: CaptureLandscapeActions(
+                        onRecordTap: { Task { await viewModel.toggleRecording(activeCollectionId: appState.activeCollectionId) } },
+                        onNewCollection: { isShowingNewCollectionSheet = true },
+                        onManageTags: { isShowingTagManagement = true },
+                        onOpenSettings: { isShowingSettings = true },
+                        onOpenCollections: { appState.activeTab = .collections },
+                        onShowLastCapture: { isShowingLastCapture = true }
+                    )
                 )
+            } else {
+                portraitControls
             }
         }
         .onPreferenceChange(ControlsAreaTopYKey.self) { controlsAreaTopY = $0 }
+        .onPreferenceChange(LandscapeLeftEdgeMaxXKey.self) { landscapeLeftEdgeMaxX = $0 }
+        .onPreferenceChange(LandscapeRightGroupMinXKey.self) { landscapeRightGroupMinX = $0 }
         .onPreferenceChange(OnboardingAnchorPreferenceKey.self) { onboardingAnchors = $0 }
         .modifier(OnboardingPresentation(
             settingsStore: settingsStore,
@@ -389,6 +256,173 @@ struct CaptureView: View {
             if let collectionId = appState.activeCollectionId {
                 TagManagementSheet(collectionId: collectionId, collectionStore: collectionStore, settingsStore: settingsStore)
             }
+        }
+    }
+
+    // Hochformat-Steuerung (unverändert, nur ausgelagert, damit `body` beide
+    // Layouts nebeneinander tragen kann).
+    private var portraitControls: some View {
+        VStack {
+            if viewModel.cameraStatus == .ready {
+                // ZStack statt .overlay (Bugfix, 2026-07-30): .overlay
+                // vergrößert die Layout-Höhe des Trägers NICHT, egal wie
+                // groß sein Inhalt ist — CaptureTopBar selbst ist nur
+                // ~52pt hoch, der seit 2026-07-30 auf 76pt vergrößerte
+                // AssignmentToggleButton ragte deshalb visuell weit über
+                // das von der VStack gemessene Ende von CaptureTopBar
+                // hinaus. Das nächste VStack-Element (AssignmentPanel)
+                // begann dadurch bereits innerhalb dieses überhängenden
+                // Bereichs und überzeichnete die untere Hälfte des
+                // Tag-Buttons (per Screenshot belegt — der vorherige
+                // .overlay-Fix behob nur die horizontale Kapsel-
+                // Überlappung, nicht dieses Höhenproblem). Ein ZStack
+                // meldet dagegen die tatsächliche Höhe des größten Kindes
+                // nach außen, wodurch AssignmentPanel jetzt korrekt erst
+                // unterhalb des kompletten Tag-Buttons beginnt.
+                ZStack(alignment: .top) {
+                    CaptureTopBar(
+                        captureKind: viewModel.captureKind,
+                        isTorchOn: viewModel.cameraService.isTorchOn,
+                        isPhotoFlashAvailable: viewModel.cameraService.isPhotoFlashAvailable,
+                        photoFlashMode: viewModel.cameraService.photoFlashMode,
+                        selfTimerDuration: viewModel.selfTimerDuration,
+                        isSelfTimerControlEnabled: !viewModel.isRecording && !viewModel.isCapturingPhoto && viewModel.countdownRemaining == nil,
+                        isRotationLockEnabled: settingsStore.isRotationLockEnabled,
+                        onToggleTorch: { viewModel.cameraService.toggleTorch() },
+                        onSelectPhotoFlashMode: { viewModel.cameraService.setPhotoFlashMode($0) },
+                        onSelectSelfTimer: { viewModel.setSelfTimer($0) },
+                        onToggleRotationLock: { viewModel.cameraService.toggleRotationLock() }
+                    )
+                    // Etwas Abstand zur Bildschirmoberkante (Bugfix,
+                    // Nutzerwunsch, 2026-07-29) — zuvor saß die obere Reihe
+                    // direkt an der oberen Sicherheitszone, während die
+                    // untere Reihe durch CaptureBottomAccessoryRows
+                    // `.padding(.bottom, Layout.spacingM)` spürbar mehr Luft
+                    // zur unteren Bildschirmkante hatte. Derselbe
+                    // Abstandswert hier sorgt für ein symmetrisches Bild oben
+                    // wie unten.
+                    .padding(.top, Layout.spacingM)
+
+                    // Obere rechte Ecke statt oben mittig (Nutzerwunsch,
+                    // 2026-08-02) — der Platz dort ist seit dem Wegfall der
+                    // Bildrate-/Auflösungs-Anzeige frei. `.frame(maxWidth:
+                    // .infinity, alignment: .trailing)` schiebt den Button
+                    // an die rechte Kante des ZStack, `.padding(.trailing,
+                    // spacingS)` gleicht CaptureTopBars eigenes
+                    // Innen-Padding aus, damit beide Kapseln bündig mit
+                    // derselben Kante abschließen. Der Top-Versatz ist
+                    // relativ zum selben ZStack-Ursprung wie CaptureTopBars
+                    // eigener spacingM-Versatz, exakter Wert seit der
+                    // Positions-/Größenänderung noch nicht am Gerät
+                    // nachjustiert (vorheriger Wert von der alten mittigen
+                    // Position übernommen, siehe Git-Historie).
+                    if appState.activeCollectionId != nil {
+                        AssignmentToggleButton(
+                            isExpanded: viewModel.isAssignmentPanelExpanded,
+                            unsortedCount: viewModel.unsortedCount,
+                            onToggle: { viewModel.toggleAssignmentPanel() }
+                        )
+                        .onboardingAnchor(.assignmentTrigger)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .padding(.trailing, Layout.spacingS)
+                        .padding(.top, Layout.spacingM + 8)
+                    }
+                }
+            }
+
+            if appState.activeCollectionId != nil && viewModel.isAssignmentPanelExpanded {
+                AssignmentPanel(
+                    tags: viewModel.activeCollection?.tags ?? [],
+                    onAssign: { tag in Task { await viewModel.assign(to: tag) } }
+                )
+                .padding(.top, Layout.spacingS)
+            }
+
+            Spacer()
+
+            // Reine Messmarke (siehe ControlsAreaTopYKey oben) — keine
+            // eigene Höhe, damit sich am Layout nichts ändert.
+            Color.clear
+                .frame(height: 0)
+                .background(
+                    GeometryReader { geometry in
+                        Color.clear.preference(key: ControlsAreaTopYKey.self, value: geometry.frame(in: .global).minY)
+                    }
+                )
+
+            CaptureHints(
+                hasActiveCollection: appState.activeCollectionId != nil,
+                hasAnyCollections: viewModel.hasAnyCollections,
+                isProcessingCrop: viewModel.isProcessingCrop,
+                isLowOnStorage: viewModel.lowStorageHint
+            )
+
+            // Direkt über dem Start-/Stopp-Knopf statt oben mittig — dort
+            // kollidierte die Anzeige potenziell mit dem
+            // Zuordnungs-Pfeil; das Panel selbst verschwindet ohnehin
+            // automatisch bei Aufnahmestart.
+            if viewModel.isRecording, let startDate = viewModel.recordingStartDate {
+                RecordingTimerBadge(startDate: startDate)
+                    .padding(.bottom, Layout.spacingS)
+                    .transition(.opacity)
+                    .animation(Layout.panelAnimation, value: viewModel.isRecording)
+            } else if viewModel.cameraStatus == .ready, let item = viewModel.lastCaptureItem {
+                // Miniatur der letzten Aufnahme im selben Slot, solange
+                // keine Aufnahme läuft.
+                LastCaptureBadge(
+                    item: item,
+                    loadThumbnail: { await viewModel.thumbnailURL(for: item) },
+                    onTap: { isShowingLastCapture = true }
+                )
+                .padding(.bottom, Layout.spacingS)
+            }
+
+            // Objektivauswahl oberhalb des Aufnahmeknopfs statt darunter
+            // (aus TrickCam übernommen — siehe CaptureControlsRow).
+            if viewModel.cameraStatus == .ready {
+                CaptureBottomAccessoryRow(
+                    lenses: viewModel.cameraService.availableLenses,
+                    activeLensId: viewModel.cameraService.activeLensId,
+                    isLensSelectionEnabled: !viewModel.isRecording && viewModel.countdownRemaining == nil,
+                    isZoomLocked: viewModel.cameraService.isZoomLocked,
+                    zoomLockOrigin: viewModel.cameraService.zoomLockOrigin,
+                    onSelectLens: { lens in viewModel.selectLens(lens) },
+                    onToggleZoomLock: { viewModel.toggleZoomLock() }
+                )
+                // Mehr Luft zum Aufnahmeknopf darunter (aus TrickCam
+                // übernommen).
+                .padding(.bottom, Layout.spacingM)
+                // 15pt nach oben versetzt (Nutzerwunsch, 2026-07-30) —
+                // reiner Versatz wie beim Foto/Video-/Sammlungen-Offset
+                // in CaptureControlsRow, beeinflusst den Layout-Fluss der
+                // übrigen Reihen nicht.
+                .offset(y: -15)
+            }
+
+            CaptureControlsRow(
+                isRecording: viewModel.isRecording,
+                canRecord: canRecord,
+                isCameraReady: viewModel.cameraStatus == .ready,
+                recordingMode: viewModel.recordingMode,
+                captureKind: viewModel.captureKind,
+                isCapturingPhoto: viewModel.isCapturingPhoto,
+                isSelfTimerCountingDown: viewModel.countdownRemaining != nil,
+                hasActiveCollection: appState.activeCollectionId != nil,
+                isCropGuideVisible: viewModel.isCropGuideVisible,
+                isCompositionGridVisible: viewModel.isCompositionGridVisible,
+                cameraPosition: viewModel.cameraService.cameraPosition,
+                isFrontCameraAvailable: viewModel.cameraService.isFrontCameraAvailable,
+                isCameraSwitchEnabled: !viewModel.isRecording,
+                onRecordTap: { Task { await viewModel.toggleRecording(activeCollectionId: appState.activeCollectionId) } },
+                onSelectCaptureKind: { viewModel.setCaptureKind($0) },
+                onNewCollection: { isShowingNewCollectionSheet = true },
+                onManageTags: { isShowingTagManagement = true },
+                onOpenSettings: { isShowingSettings = true },
+                onOpenCollections: { appState.activeTab = .collections },
+                onToggleCropGuide: { viewModel.toggleCropGuide() },
+                onToggleCompositionGrid: { viewModel.toggleCompositionGrid() },
+                onToggleCameraPosition: { viewModel.toggleCameraPosition() }
+            )
         }
     }
 

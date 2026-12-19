@@ -21,6 +21,11 @@ struct CameraPreviewView: UIViewRepresentable {
     // Aufnahmeknopf, Plus/Athlet-Icons und die Objektivauswahl. Ein Fokus-Tap
     // dort kollidierte mit diesen Buttons und konnte den Start-/Stopp-Tap stören.
     var focusableAreaMaxY: CGFloat = .infinity
+    // Querformat (Nutzerwunsch, 2026-12-19): dort liegen die Bedienelemente
+    // seitlich statt unten — links von minX bzw. rechts von maxX löst ein Tap
+    // ebenfalls keinen Fokus aus, analog zu focusableAreaMaxY.
+    var focusableAreaMinX: CGFloat = -.infinity
+    var focusableAreaMaxX: CGFloat = .infinity
 
     func makeUIView(context: Context) -> PreviewUIView {
         let view = PreviewUIView()
@@ -30,6 +35,8 @@ struct CameraPreviewView: UIViewRepresentable {
         view.onFocusTap = onFocusTap
         view.onFocusLock = onFocusLock
         view.focusableAreaMaxY = focusableAreaMaxY
+        view.focusableAreaMinX = focusableAreaMinX
+        view.focusableAreaMaxX = focusableAreaMaxX
         view.setUpGestures()
         service.setPreviewLayer(view.previewLayer)
         return view
@@ -39,6 +46,8 @@ struct CameraPreviewView: UIViewRepresentable {
         uiView.onFocusTap = onFocusTap
         uiView.onFocusLock = onFocusLock
         uiView.focusableAreaMaxY = focusableAreaMaxY
+        uiView.focusableAreaMinX = focusableAreaMinX
+        uiView.focusableAreaMaxX = focusableAreaMaxX
     }
 }
 
@@ -52,6 +61,8 @@ final class PreviewUIView: UIView {
     var onFocusTap: (CGPoint) -> Void = { _ in }
     var onFocusLock: (CGPoint) -> Void = { _ in }
     var focusableAreaMaxY: CGFloat = .infinity
+    var focusableAreaMinX: CGFloat = -.infinity
+    var focusableAreaMaxX: CGFloat = .infinity
     private var pinchStartZoomFactor: CGFloat = 1.0
 
     func setUpGestures() {
@@ -70,6 +81,10 @@ final class PreviewUIView: UIView {
         tap.require(toFail: longPress)
     }
 
+    private func isFocusable(_ point: CGPoint) -> Bool {
+        point.y < focusableAreaMaxY && point.x > focusableAreaMinX && point.x < focusableAreaMaxX
+    }
+
     @objc private func handlePinch(_ gesture: UIPinchGestureRecognizer) {
         guard let cameraService else { return }
         switch gesture.state {
@@ -84,7 +99,7 @@ final class PreviewUIView: UIView {
 
     @objc private func handleTap(_ gesture: UITapGestureRecognizer) {
         let point = gesture.location(in: self)
-        guard point.y < focusableAreaMaxY else { return }
+        guard isFocusable(point) else { return }
         let devicePoint = previewLayer.captureDevicePointConverted(fromLayerPoint: point)
         cameraService?.focus(at: devicePoint)
         onFocusTap(point)
@@ -93,7 +108,7 @@ final class PreviewUIView: UIView {
     @objc private func handleLongPress(_ gesture: UILongPressGestureRecognizer) {
         guard gesture.state == .began else { return }
         let point = gesture.location(in: self)
-        guard point.y < focusableAreaMaxY else { return }
+        guard isFocusable(point) else { return }
         let devicePoint = previewLayer.captureDevicePointConverted(fromLayerPoint: point)
         cameraService?.lockFocusAndExposure(at: devicePoint)
         onFocusLock(point)

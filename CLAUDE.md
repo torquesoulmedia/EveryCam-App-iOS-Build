@@ -174,6 +174,11 @@ passende Werte" ausgesucht):**
   soll, meldet sich mit `.onboardingAnchor(.schritt)` (neuer Fall in `OnboardingStep`, Strings in alle 8 Sprachen).
   **Keine** zusätzlichen Versatz-Parameter an den Ankern — der globale Rahmen enthält `.offset` bereits (anders als
   in TrickCam dokumentiert, im Simulator gegengeprüft). Das Overlay bleibt modal (`.isModal` + Tap-Fänger).
+- **Querformat (2026-12-19):** `CaptureView` verzweigt über `verticalSizeClass == .compact` auf
+  `CaptureLandscapeLayout` (eigene Anordnung, kein gedrehtes Hochformat); das Hochformat bleibt unverändert in
+  `portraitControls`. Geteilte Bausteine liegen in `CaptureIconGroups.swift` — ein neues Aufnahme-Bedienelement
+  muss in **beiden** Layouts auftauchen (und ggf. einen `onboardingAnchor` bekommen). Tap-to-Focus-Grenzen im
+  Querformat: `LandscapeLeftEdgeMaxXKey`/`LandscapeRightGroupMinXKey` → `CameraPreviewView.focusableAreaMinX/MaxX`.
 
 ---
 

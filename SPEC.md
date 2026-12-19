@@ -1,6 +1,6 @@
 # EveryCam — Funktionsspezifikation (v1)
 
-> **Status:** In aktiver Umsetzung, Phasen 1–9 gebaut · **Version:** 0.7 · **Stand:** 2026-12-19
+> **Status:** In aktiver Umsetzung, Phasen 1–9 gebaut · **Version:** 0.8 · **Stand:** 2026-12-19
 > **Zielplattform:** iOS 17+, iPhone 14 und neuer · **Stack:** Swift / SwiftUI / AVFoundation
 >
 > Dieses Dokument ist die **einzige Quelle der Wahrheit** für den Funktionsumfang von EveryCam.
@@ -415,7 +415,8 @@ EveryCams eigene Optik und Architektur angepasst:
 | **Letzte Aufnahme** | Miniatur der zuletzt aufgenommenen Aufnahme der aktiven Sammlung im selben Slot wie die Aufnahmezeit-Kapsel (über dem Auslöser), solange keine Aufnahme läuft. Tippen öffnet sie direkt in der Vollbild-Vorschau (inkl. Teilen/Favorit), Vorbild: „letztes Foto" der nativen Kamera-App. |
 | **Bildschirm bleibt an** | `isIdleTimerDisabled` gilt, solange der Aufnahme-Bildschirm sichtbar ist **oder** ein Take läuft — nicht erst ab Aufnahmestart (vorher schlug der Auto-Lock beim bloßen Bereithalten der Kamera zu). |
 | **Tippfläche Auslöser** | Layout- und Tippfläche des Auslösers entsprechen dem sichtbaren Ring (rund 86 pt statt 44 pt); der Versatz in `CaptureControlsRow` gleicht das aus, die sichtbare Position bleibt. |
-| **Einführungstour** | 13-Schritte-Tour (Auslöser, Foto/Video, Objektive, Blitz, Selbstauslöser, Kamera wechseln, Rotationssperre, Einstellungen, Bildraster, Neue Sammlung, Tags, Sammlungen-Übersicht, Zuordnung): abgedunkelte Fläche mit Spotlight exakt um das echte Bedienelement, Karte bündig daneben, „Weiter"/„Überspringen"/„Fertig". Ist ein Element gerade nicht gerendert (Tags/Zuordnung ohne aktive Sammlung, Blitz ohne Gerätesupport, Selbstauslöser im Video-Modus), erscheint eine Info-Karte statt des Spotlights. Startet beim ersten Start **und einmalig auch für bestehende Nutzer nach dem Update**, sobald Kamera bereit ist und weder Splash noch Datensicherheits-Hinweis noch Einstellungen darüberliegen (plus 1,5 s Puffer, bis alle Anker gemeldet sind). Wiederholbar über Einstellungen → Hilfe & Rechtliches → „Einführung erneut anzeigen" (`SettingsStore.hasSeenOnboarding`). Das Overlay ist modal (VoiceOver und Taps erreichen die verdeckten Bedienelemente nicht). Abweichungen zu TrickCam: kein Voice-Tagging-/Fisheye-/Single-Dual-Schritt, keine geschätzten Karten-Abstände (Karte sitzt am Icon-Rahmen, wichtig bei acht Sprachen), keine Zusatz-`offset`-Parameter an den Ankern (im iOS-26.5-Simulator enthält der globale Rahmen Versätze bereits). |
+| **Einführungstour** | 13-Schritte-Tour (Auslöser, Foto/Video, Objektive, Blitz, Selbstauslöser, Kamera wechseln, Rotationssperre, Einstellungen, Bildraster, Neue Sammlung, Tags, Sammlungen-Übersicht, Zuordnung): abgedunkelte Fläche mit Spotlight exakt um das echte Bedienelement, Karte bündig daneben, „Weiter"/„Überspringen"/„Fertig". Ist ein Element gerade nicht gerendert (Tags/Zuordnung ohne aktive Sammlung, Blitz ohne Gerätesupport, Selbstauslöser im Video-Modus), erscheint eine Info-Karte statt des Spotlights. Startet beim ersten Start **und einmalig auch für bestehende Nutzer nach dem Update**, sobald Kamera bereit ist und weder Splash noch Datensicherheits-Hinweis noch Einstellungen darüberliegen (plus 1,5 s Puffer, bis alle Anker gemeldet sind). Wiederholbar über Einstellungen → Hilfe & Rechtliches → „Einführung erneut anzeigen" (`SettingsStore.hasSeenOnboarding`). Das Overlay ist modal (VoiceOver und Taps erreichen die verdeckten Bedienelemente nicht). Abweichungen zu TrickCam: kein Voice-Tagging-/Fisheye-/Single-Dual-Schritt, keine geschätzten Karten-Abstände (Karte sitzt am Icon-Rahmen, wichtig bei acht Sprachen), keine Zusatz-`offset`-Parameter an den Ankern (im iOS-26.5-Simulator enthält der globale Rahmen Versätze bereits). Im Querformat sitzt die Karte **seitlich** am Icon (auf der Seite mit mehr Platz, vertikal zentriert und an den Rand geklemmt), weil über/unter dem Icon bei ~400 pt Höhe kein Platz bleibt. |
+| **Querformat-Layout** | Auf dem iPhone (vertikale Größenklasse `.compact`) steht eine eigene Anordnung statt des gedrehten Hochformat-Layouts (`CaptureLandscapeLayout`). **Links:** Selbstauslöser/Blitz/Rotationssperre oben, der Zuordnungs-Knopf auf halber Höhe. **Rechts**, eine Spalte auf gemeinsamer Achse: Neue Sammlung/Tags und „Sammlungen" oben, Auslöser mittig, Einstellungen/Raster und Foto/Video + Kamera-Wechsel unten. **Objektive** als vertikale Spalte links neben dem Auslöser. Das **Zuordnungs-Panel** erscheint als Overlay in fester Breite (280 pt) in der Mitte über der Vorschau und bricht die Tags je nach Breite um. Hinweise, Aufnahmezeit und „Letzte Aufnahme" stehen unten mittig. Tap-to-Focus gilt nur zwischen linker Spalte und Objektivspalte (statt oberhalb des Steuerbereichs). Die Bausteine (Icon-Gruppen, Kamera-Wechsel) sind dieselben Views wie im Hochformat (`CaptureIconGroups.swift`). Die Oberfläche bleibt während einer Videoaufnahme und bei Rotationssperre eingefroren (siehe oben); der Wechsel Hoch- ↔ Querformat im Leerlauf ordnet live um. Das iPad behält das Hochformat-Layout. |
 
 ---
 
@@ -575,8 +576,8 @@ Spots-Abschnitte): **Workflow · Video · Foto · Aufnahme · Audio · Sprache �
   eine Rate am aktuellen Format real verfügbar ist, entscheidet nur `CameraService.applyFrameRate` zur Laufzeit
   (kein Ausgrauen, kein `.id()` an den Zeilen — TrickCam-Gerätetest). 100/120 fps bewusst nicht übernommen.
 - **Aufnahme:** Schalter „Rahmen bei Videoaufnahme" ([§7.5](#75-aufnahme-bildschirm-ergänzungen-aus-trickcam-nutzerwunsch-2026-12-19)).
-- **Links:** Support und Datenschutzerklärung öffnen die Seiten des Privacy-Repos (GitHub Pages). **„App
-  empfehlen" fehlt noch** — braucht die App-Store-ID von EveryCam.
+- **Links:** Support und Datenschutzerklärung öffnen die Seiten des Privacy-Repos (GitHub Pages).
+  „App empfehlen" öffnet das Share Sheet mit der regionsneutralen App-Store-URL (`apps.apple.com/app/id6795910985`).
 
 Zusätzlich neu:
 
@@ -767,6 +768,7 @@ explizit bestätigt wurden. Vor der jeweiligen Umsetzungsphase kurz gegenprüfen
 
 ### Aufnahme & Zuordnung
 
+- [ ] Im Querformat (beide Richtungen) ordnet sich die Oberfläche neu: Auslöser rechts mittig, Objektive als Spalte daneben, Zuordnungs-Panel mittig über der Vorschau, nichts überlappt; die Tour funktioniert dort ebenfalls
 - [ ] Beim ersten Start (und nach „Einführung erneut anzeigen") läuft die 13-Schritte-Tour mit Spotlight auf den echten Bedienelementen, ist überspringbar und erscheint danach nicht erneut
 - [ ] Foto- und Video-Modus sind über einen sichtbaren Umschalter erreichbar, Aufnahmeknopf verhält sich je nach Modus korrekt (Sofort-Auslöser vs. Start/Stopp)
 - [ ] Nach jeder Aufnahme (Foto oder Video) öffnet sich automatisch das Zuordnungs-Panel

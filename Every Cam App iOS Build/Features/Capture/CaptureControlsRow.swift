@@ -58,14 +58,6 @@ struct CaptureControlsRow: View {
     let onToggleCompositionGrid: () -> Void
     let onToggleCameraPosition: () -> Void
 
-    // Alle runden Icon-Buttons dieser Zeile insgesamt rund 3,5% größer als
-    // ursprünglich (aus TrickCam übernommen: erst 9% größer für bessere
-    // Tipp-Fläche, dann wieder 5% kleiner — 1,09 × 0,95) — Foto/Video,
-    // Sammlungen und der Aufnahmeknopf bleiben unverändert.
-    private let iconSize: CGFloat = Layout.minTapTarget * 1.09 * 0.95
-
-    private let iconSpacing: CGFloat = 4
-
     var body: some View {
         ZStack(alignment: .top) {
             // Nach oben versetzt (Nutzerwunsch, per Screenshot auf
@@ -86,64 +78,23 @@ struct CaptureControlsRow: View {
             if isCameraReady {
                 VStack(spacing: Layout.spacingM) {
                     HStack {
-                        HStack(spacing: iconSpacing) {
-                            Button(action: onOpenSettings) {
-                                Image(systemName: "gearshape")
-                                    .foregroundStyle(Theme.textPrimary)
-                                    .frame(width: iconSize, height: iconSize)
-                            }
-                            .buttonStyle(ShapedControlButtonStyle())
-                            .onboardingAnchor(.settingsGear)
-                            .accessibilityLabel("Einstellungen öffnen")
-
-                            // Nur im Dual-Video-Modus — zeigt den konkreten
-                            // Crop-Ausschnitt, den es außerhalb von Dual gar
-                            // nicht gibt (spec.md §7.4) und der für Fotos nie
-                            // existiert (SPEC.md §4.2). Seit Phase 4 ohne
-                            // sichtbaren Umschalter faktisch immer false —
-                            // bleibt bewusst stehen, siehe recordingMode oben.
-                            if recordingMode == .dual && captureKind == .video {
-                                CropGuideToggle(isActive: isCropGuideVisible, size: iconSize, onToggle: onToggleCropGuide)
-                            }
-
-                            // In beiden Modi verfügbar (aus TrickCam
-                            // übernommen) — allgemeine Bildkomposition,
-                            // unabhängig vom Crop-Ausschnitt.
-                            CompositionGridToggle(isActive: isCompositionGridVisible, size: iconSize, onToggle: onToggleCompositionGrid)
-                                .onboardingAnchor(.compositionGrid)
-                        }
-                        .padding(.horizontal, Layout.spacingS)
-                        .frame(minHeight: Layout.minTapTarget)
-                        .background(.ultraThinMaterial, in: Capsule())
-                        .overlay(Capsule().stroke(Theme.borderSubtle, lineWidth: 1))
+                        CaptureSettingsIconGroup(
+                            recordingMode: recordingMode,
+                            captureKind: captureKind,
+                            isCropGuideVisible: isCropGuideVisible,
+                            isCompositionGridVisible: isCompositionGridVisible,
+                            onOpenSettings: onOpenSettings,
+                            onToggleCropGuide: onToggleCropGuide,
+                            onToggleCompositionGrid: onToggleCompositionGrid
+                        )
 
                         Spacer()
 
-                        HStack(spacing: iconSpacing) {
-                            Button(action: onNewCollection) {
-                                Image(systemName: "plus")
-                                    .foregroundStyle(Theme.textPrimary)
-                                    .frame(width: iconSize, height: iconSize)
-                            }
-                            .buttonStyle(ShapedControlButtonStyle())
-                            .onboardingAnchor(.newCollection)
-                            .accessibilityLabel("Neue Sammlung anlegen")
-
-                            if hasActiveCollection {
-                                Button(action: onManageTags) {
-                                    Image(systemName: "person.badge.plus")
-                                        .foregroundStyle(Theme.textPrimary)
-                                        .frame(width: iconSize, height: iconSize)
-                                }
-                                .buttonStyle(ShapedControlButtonStyle())
-                                .onboardingAnchor(.manageTags)
-                                .accessibilityLabel("Tags verwalten")
-                            }
-                        }
-                        .padding(.horizontal, Layout.spacingS)
-                        .frame(minHeight: Layout.minTapTarget)
-                        .background(.ultraThinMaterial, in: Capsule())
-                        .overlay(Capsule().stroke(Theme.borderSubtle, lineWidth: 1))
+                        CaptureCollectionIconGroup(
+                            hasActiveCollection: hasActiveCollection,
+                            onNewCollection: onNewCollection,
+                            onManageTags: onManageTags
+                        )
                     }
 
                     HStack {
@@ -168,18 +119,11 @@ struct CaptureControlsRow: View {
                         // oben. Kein Aufnahmeknopf in dieser Zeile, der um
                         // Platz konkurrieren könnte.
                         if isFrontCameraAvailable {
-                            Button(action: onToggleCameraPosition) {
-                                Image(systemName: "camera.rotate.fill")
-                                    .foregroundStyle(Theme.textPrimary)
-                                    .frame(width: Layout.minTapTarget, height: Layout.minTapTarget)
-                            }
-                            .buttonStyle(ShapedControlButtonStyle())
-                            .background(.ultraThinMaterial, in: Circle())
-                            .overlay(Circle().stroke(Theme.borderSubtle, lineWidth: 1))
-                            .onboardingAnchor(.cameraSwitch)
-                            .accessibilityLabel(cameraPosition == .back ? "Zur Frontkamera wechseln" : "Zur Rückkamera wechseln")
-                            .disabled(!isCameraSwitchEnabled)
-                            .opacity(isCameraSwitchEnabled ? 1.0 : 0.4)
+                            CameraSwitchButton(
+                                cameraPosition: cameraPosition,
+                                isEnabled: isCameraSwitchEnabled,
+                                onToggle: onToggleCameraPosition
+                            )
                         }
 
                         Spacer()
