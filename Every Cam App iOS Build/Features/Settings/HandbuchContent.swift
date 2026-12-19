@@ -80,6 +80,16 @@ enum HandbuchContent {
                 nl: "Het startscherm van de app — hier vindt de volledige opnamecyclus plaats, zowel voor foto's als video's.",
                 pl: "Ekran startowy aplikacji — tutaj przebiega cały cykl nagrywania, zarówno dla zdjęć, jak i filmów."
             ),
+            .paragraph(
+                de: "Beim ersten Start führt eine kurze Tour mit 13 Schritten über die Bedienelemente — jedes wird hervorgehoben und erklärt. Du kannst sie jederzeit überspringen und unter Einstellungen → Hilfe & Rechtliches erneut starten.",
+                en: "On first launch a short 13-step tour walks you through the controls — each one is highlighted and explained. You can skip it at any time and restart it under Settings → Help & Legal.",
+                es: "Al abrir la app por primera vez, un breve recorrido de 13 pasos presenta los controles: cada uno se resalta y se explica. Puedes omitirlo en cualquier momento y reiniciarlo en Ajustes → Ayuda y aspectos legales.",
+                pt: "Na primeira abertura, um tour curto de 13 passos apresenta os controles — cada um é destacado e explicado. Você pode pulá-lo a qualquer momento e reiniciá-lo em Ajustes → Ajuda e aspectos legais.",
+                fr: "Au premier lancement, une courte visite en 13 étapes présente les commandes — chacune est mise en évidence et expliquée. Vous pouvez l'ignorer à tout moment et la relancer dans Réglages → Aide et mentions légales.",
+                it: "Al primo avvio, un breve tour in 13 passaggi presenta i controlli: ognuno viene evidenziato e spiegato. Puoi saltarlo in qualsiasi momento e riavviarlo da Impostazioni → Guida e informazioni legali.",
+                nl: "Bij de eerste start loopt een korte rondleiding in 13 stappen langs de bedieningselementen — elk wordt gemarkeerd en uitgelegd. Je kunt hem altijd overslaan en opnieuw starten via Instellingen → Hulp en juridisch.",
+                pl: "Przy pierwszym uruchomieniu krótka wycieczka w 13 krokach prowadzi przez elementy sterowania — każdy jest wyróżniony i objaśniony. Możesz ją w każdej chwili pominąć i uruchomić ponownie w Ustawienia → Pomoc i informacje prawne."
+            ),
             .heading(de: "Kamera-Vorschau", en: "Camera preview", es: "Vista previa de la cámara", pt: "Visualização da câmera", fr: "Aperçu de la caméra", it: "Anteprima della fotocamera", nl: "Camera-voorvertoning", pl: "Podgląd kamery"),
             .bullets(de: [
                 "Füllt den ganzen Bildschirm.",
@@ -665,6 +675,24 @@ enum HandbuchContent {
                 nl: "Bereikbaar via het tandwielicoon op het opnamescherm of in het collectieoverzicht.",
                 pl: "Dostępne przez ikonę zębatki na ekranie nagrywania lub w przeglądzie kolekcji."
             ),
+            .heading(de: "Workflow", en: "Workflow", es: "Flujo de trabajo", pt: "Fluxo de trabalho", fr: "Flux de travail", it: "Flusso di lavoro", nl: "Workflow", pl: "Przepływ pracy"),
+            .bullets(de: [
+                "Die Hilfeseite „Aufnehmen, zuordnen, sichern“ erklärt den Kernablauf in drei kurzen Abschnitten."
+            ], en: [
+                "The help page \"Capture, assign, save\" explains the core workflow in three short sections."
+            ], es: [
+                "La página de ayuda «Capturar, asignar, guardar» explica el flujo principal en tres secciones breves."
+            ], pt: [
+                "A página de ajuda \"Capturar, atribuir, salvar\" explica o fluxo principal em três seções curtas."
+            ], fr: [
+                "La page d'aide « Capturer, attribuer, sauvegarder » explique le déroulement principal en trois courtes sections."
+            ], it: [
+                "La pagina di aiuto «Scatta, assegna, salva» spiega il flusso principale in tre brevi sezioni."
+            ], nl: [
+                "De helppagina ‘Opnemen, toewijzen, bewaren’ legt de kernstroom uit in drie korte onderdelen."
+            ], pl: [
+                "Strona pomocy „Nagrywaj, przypisuj, zapisuj” opisuje podstawowy przebieg w trzech krótkich sekcjach."
+            ]),
             .heading(de: "Video", en: "Video", es: "Video", pt: "Vídeo", fr: "Vidéo", it: "Video", nl: "Video", pl: "Wideo"),
             .bullets(de: [
                 "**Auflösung:** 4K oder Full HD.",
@@ -725,6 +753,24 @@ enum HandbuchContent {
             ], pl: [
                 "**Format zdjęcia:** HEIC lub JPEG."
             ]),
+            .heading(de: "Aufnahme", en: "Recording", es: "Grabación", pt: "Gravação", fr: "Prise de vue", it: "Ripresa", nl: "Opname", pl: "Nagrywanie"),
+            .bullets(de: [
+                "**Rahmen bei Videoaufnahme:** zeigt während eines Videos einen dünnen roten Rahmen um den Bildschirm (standardmäßig an)."
+            ], en: [
+                "**Frame during video recording:** shows a thin red frame around the screen while a video is recording (on by default)."
+            ], es: [
+                "**Marco durante la grabación de vídeo:** muestra un marco rojo fino alrededor de la pantalla mientras se graba un vídeo (activado por defecto)."
+            ], pt: [
+                "**Moldura durante a gravação de vídeo:** mostra uma moldura vermelha fina ao redor da tela enquanto um vídeo é gravado (ativada por padrão)."
+            ], fr: [
+                "**Cadre pendant l'enregistrement vidéo :** affiche un fin cadre rouge autour de l'écran pendant l'enregistrement d'une vidéo (activé par défaut)."
+            ], it: [
+                "**Cornice durante la registrazione video:** mostra una sottile cornice rossa attorno allo schermo mentre si registra un video (attiva per impostazione predefinita)."
+            ], nl: [
+                "**Rand tijdens video-opname:** toont tijdens een video-opname een dun rood kader om het scherm (standaard aan)."
+            ], pl: [
+                "**Ramka podczas nagrywania wideo:** pokazuje cienką czerwoną ramkę wokół ekranu podczas nagrywania filmu (domyślnie włączona)."
+            ]),
             .heading(de: "Audio", en: "Audio", es: "Audio", pt: "Áudio", fr: "Audio", it: "Audio", nl: "Audio", pl: "Dźwięk"),
             .bullets(de: [
                 "**Audio-Codec:** AAC (komprimiert) oder PCM (unkomprimiert).",
@@ -769,22 +815,48 @@ enum HandbuchContent {
             ], pl: [
                 "W razie potrzeby wymusza język aplikacji niezależny od języka urządzenia — „System” nadal podąża za ustawieniem iOS."
             ]),
+            .heading(de: "Links", en: "Links", es: "Enlaces", pt: "Links", fr: "Liens", it: "Link", nl: "Links", pl: "Linki"),
+            .bullets(de: [
+                "**Support** und **Datenschutzerklärung** öffnen die jeweilige Seite im Browser."
+            ], en: [
+                "**Support** and **Privacy Policy** open the respective page in the browser."
+            ], es: [
+                "**Soporte** y **Política de privacidad** abren la página correspondiente en el navegador."
+            ], pt: [
+                "**Suporte** e **Política de privacidade** abrem a respectiva página no navegador."
+            ], fr: [
+                "**Support** et **Politique de confidentialité** ouvrent la page correspondante dans le navigateur."
+            ], it: [
+                "**Supporto** e **Informativa sulla privacy** aprono la rispettiva pagina nel browser."
+            ], nl: [
+                "**Support** en **Privacybeleid** openen de betreffende pagina in de browser."
+            ], pl: [
+                "**Pomoc techniczna** i **Polityka prywatności** otwierają odpowiednią stronę w przeglądarce."
+            ]),
             .heading(de: "Hilfe & Rechtliches", en: "Help & Legal", es: "Ayuda y aspectos legales", pt: "Ajuda e aspectos legais", fr: "Aide et mentions légales", it: "Guida e informazioni legali", nl: "Hulp en juridisch", pl: "Pomoc i informacje prawne"),
             .bullets(de: [
+                "**Einführung erneut anzeigen:** startet die Tour über den Aufnahme-Bildschirm noch einmal.",
                 "Hilfe/Handbuch (dieser Text), Terms & Conditions, Impressum."
             ], en: [
+                "**Show introduction again:** restarts the tour over the capture screen.",
                 "Help/Manual (this text), Terms & Conditions, Legal Notice."
             ], es: [
+                "**Mostrar introducción de nuevo:** reinicia el recorrido sobre la pantalla de grabación.",
                 "Ayuda/Manual (este texto), Términos y Condiciones, Aviso legal."
             ], pt: [
+                "**Mostrar introdução novamente:** reinicia o tour sobre a tela de gravação.",
                 "Ajuda/Manual (este texto), Termos e Condições, Aviso legal."
             ], fr: [
+                "**Afficher l'introduction à nouveau :** relance la visite guidée sur l'écran de prise de vue.",
                 "Aide/Manuel (ce texte), Conditions d'utilisation, Mentions légales."
             ], it: [
+                "**Mostra di nuovo l'introduzione:** riavvia il tour sulla schermata di ripresa.",
                 "Guida/Manuale (questo testo), Termini e condizioni, Note legali."
             ], nl: [
+                "**Introductie opnieuw tonen:** start de rondleiding over het opnamescherm opnieuw.",
                 "Hulp/Handleiding (deze tekst), Gebruiksvoorwaarden, Colofon."
             ], pl: [
+                "**Pokaż wprowadzenie ponownie:** uruchamia ponownie wycieczkę po ekranie nagrywania.",
                 "Pomoc/Instrukcja (ten tekst), Regulamin, Nota prawna."
             ]),
             .heading(de: "Gerät", en: "Device", es: "Dispositivo", pt: "Aparelho", fr: "Appareil", it: "Dispositivo", nl: "Toestel", pl: "Urządzenie"),
