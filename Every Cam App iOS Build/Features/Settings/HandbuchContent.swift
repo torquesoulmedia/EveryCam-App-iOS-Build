@@ -551,6 +551,7 @@ enum HandbuchContent {
                 "**„Als aktive Sammlung festlegen“** im „⋯“-Menü — praktisch, wenn beim Sichten klar wird, dass hier weiter aufgenommen werden soll.",
                 "**Sammlung exportieren:** im „⋯“-Menü — kopiert den kompletten Sammlung-Ordner über den nativen Dokumenten-Picker an einen selbst gewählten Ort (Dateien, iCloud Drive, Drittanbieter-Speicher).",
                 "**Sammlung in Fotos exportieren / Favoriten in Fotos exportieren:** im „⋯“-Menü — kopiert die Aufnahmen stattdessen direkt in ein gleichnamiges Album der Fotos-App. „Favoriten in Fotos exportieren“ bleibt deaktiviert, solange keine Aufnahme als Favorit markiert ist.",
+                "**Nach Tag exportieren:** im „⋯“-Menü — wähle einen oder mehrere Tags und exportiere nur deren Aufnahmen, wahlweise in die Dateien-App oder in ein Album der Fotos-App.",
                 "**Ordner in Dateien-App öffnen:** im „⋯“-Menü — springt direkt zum Sammlung-Ordner in der Dateien-App."
             ], en: [
                 "**Sections:** \"Unassigned\" (if any) → one section per tag, in the order the tags were created.",
@@ -564,6 +565,7 @@ enum HandbuchContent {
                 "**\"Set as active collection\"** in the \"⋯\" menu — useful when reviewing captures makes it clear that this is where recording should continue.",
                 "**Export collection:** in the \"⋯\" menu — copies the entire collection folder via the native document picker to a location you choose (Files, iCloud Drive, third-party storage).",
                 "**Export collection to Photos / Export favorites to Photos:** in the \"⋯\" menu — copies the captures directly into a same-named album in the Photos app instead. \"Export favorites to Photos\" stays disabled until at least one capture is marked as a favorite.",
+                "**Export by tag:** in the \"⋯\" menu — choose one or more tags and export only their captures, either to the Files app or to an album in the Photos app.",
                 "**Open folder in Files app:** in the \"⋯\" menu — jumps straight to the collection folder in the Files app."
             ], es: [
                 "**Secciones:** «Sin asignar» (si las hay) → una sección por cada tag, en el orden en que se crearon los tags.",
@@ -577,6 +579,7 @@ enum HandbuchContent {
                 "**«Establecer como colección activa»** en el menú «⋯» — útil cuando, al revisar las capturas, queda claro que aquí se debe seguir grabando.",
                 "**Exportar colección:** en el menú «⋯» — copia toda la carpeta de la colección mediante el selector de documentos nativo a la ubicación que elija (Archivos, iCloud Drive, almacenamiento de terceros).",
                 "**Exportar colección a Fotos / Exportar favoritos a Fotos:** en el menú «⋯» — copia las capturas directamente en un álbum con el mismo nombre en la app Fotos. «Exportar favoritos a Fotos» permanece desactivado hasta que al menos una captura esté marcada como favorita.",
+                "**Exportar por etiqueta:** en el menú «⋯» — elige uno o más tags y exporta solo sus capturas, a la app Archivos o a un álbum de la app Fotos.",
                 "**Abrir carpeta en la app Archivos:** en el menú «⋯» — salta directamente a la carpeta de la colección en la app Archivos."
             ], pt: [
                 "**Seções:** \"Não atribuído\" (se houver) → uma seção por tag, na ordem em que os tags foram criados.",
@@ -590,6 +593,7 @@ enum HandbuchContent {
                 "**\"Definir como coleção ativa\"** no menu \"⋯\" — útil quando, ao revisar as capturas, fica claro que é aqui que a gravação deve continuar.",
                 "**Exportar coleção:** no menu \"⋯\" — copia toda a pasta da coleção pelo seletor de documentos nativo para um local à sua escolha (Arquivos, iCloud Drive, armazenamento de terceiros).",
                 "**Exportar coleção para Fotos / Exportar favoritos para Fotos:** no menu \"⋯\" — copia as capturas diretamente para um álbum de mesmo nome no app Fotos. \"Exportar favoritos para Fotos\" permanece desativado até que pelo menos uma captura seja marcada como favorita.",
+                "**Exportar por tag:** no menu \"⋯\" — escolha um ou mais tags e exporte apenas as capturas deles, para o app Arquivos ou para um álbum do app Fotos.",
                 "**Abrir pasta no app Arquivos:** no menu \"⋯\" — vai direto para a pasta da coleção no app Arquivos."
             ], fr: [
                 "**Sections :** « Non attribué » (le cas échéant) → une section par tag, dans l'ordre de création des tags.",
@@ -603,6 +607,7 @@ enum HandbuchContent {
                 "**« Définir comme collection active »** dans le menu « ⋯ » — pratique lorsqu'en visionnant on se rend compte qu'il faut continuer à filmer ici.",
                 "**Exporter la collection :** dans le menu « ⋯ » — copie l'intégralité du dossier de la collection via le sélecteur de documents natif vers un emplacement de votre choix (Fichiers, iCloud Drive, stockage tiers).",
                 "**Exporter la collection vers Photos / Exporter les favoris vers Photos :** dans le menu « ⋯ » — copie les prises de vue directement dans un album du même nom dans l'app Photos. « Exporter les favoris vers Photos » reste désactivé tant qu'aucune prise de vue n'est marquée comme favorite.",
+                "**Exporter par tag :** dans le menu « ⋯ » — choisissez un ou plusieurs tags et exportez uniquement leurs prises de vue, vers l'app Fichiers ou dans un album de l'app Photos.",
                 "**Ouvrir le dossier dans l'app Fichiers :** dans le menu « ⋯ » — accède directement au dossier de la collection dans l'app Fichiers."
             ], it: [
                 "**Sezioni:** \"Non assegnato\" (se presente) → una sezione per ogni tag, nell'ordine in cui i tag sono stati creati.",
@@ -616,6 +621,7 @@ enum HandbuchContent {
                 "**\"Imposta come raccolta attiva\"** nel menu \"⋯\" — utile quando, rivedendo gli scatti, risulta chiaro che è qui che si deve continuare a registrare.",
                 "**Esporta raccolta:** nel menu \"⋯\" — copia l'intera cartella della raccolta tramite il selettore di documenti nativo in un percorso a scelta (File, iCloud Drive, spazio di archiviazione di terze parti).",
                 "**Esporta raccolta in Foto / Esporta preferiti in Foto:** nel menu \"⋯\" — copia gli scatti direttamente in un album con lo stesso nome nell'app Foto. \"Esporta preferiti in Foto\" resta disattivato finché nessuno scatto è contrassegnato come preferito.",
+                "**Esporta per tag:** nel menu \"⋯\" — scegli uno o più tag ed esporta solo i loro scatti, nell'app File o in un album dell'app Foto.",
                 "**Apri cartella nell'app File:** nel menu \"⋯\" — porta direttamente alla cartella della raccolta nell'app File."
             ], nl: [
                 "**Secties:** \"Niet toegewezen\" (indien aanwezig) → één sectie per tag, in de volgorde waarin de tags zijn aangemaakt.",
@@ -629,6 +635,7 @@ enum HandbuchContent {
                 "**\"Instellen als actieve collectie\"** in het \"⋯\"-menu — handig wanneer tijdens het bekijken duidelijk wordt dat hier verder moet worden opgenomen.",
                 "**Collectie exporteren:** in het \"⋯\"-menu — kopieert de volledige collectiemap via de native documentkiezer naar een zelfgekozen locatie (Bestanden, iCloud Drive, opslag van derden).",
                 "**Collectie naar Foto's exporteren / Favorieten naar Foto's exporteren:** in het \"⋯\"-menu — kopieert de opnames in plaats daarvan rechtstreeks naar een gelijknamig album in de Foto's-app. \"Favorieten naar Foto's exporteren\" blijft uitgeschakeld zolang geen enkele opname als favoriet is gemarkeerd.",
+                "**Exporteren per tag:** in het \"⋯\"-menu — kies een of meer tags en exporteer alleen hun opnames, naar de Bestanden-app of naar een album in de Foto's-app.",
                 "**Map openen in Bestanden-app:** in het \"⋯\"-menu — springt direct naar de collectiemap in de Bestanden-app."
             ], pl: [
                 "**Sekcje:** „Nieprzypisane” (jeśli występuje) → po jednej sekcji na tag, w kolejności tworzenia tagów.",
@@ -642,6 +649,7 @@ enum HandbuchContent {
                 "**„Ustaw jako aktywną kolekcję”** w menu „⋯” — przydatne, gdy podczas przeglądania staje się jasne, że tutaj należy kontynuować nagrywanie.",
                 "**Eksportuj kolekcję:** w menu „⋯” — kopiuje cały folder kolekcji przez natywny selektor dokumentów do wybranej lokalizacji (Pliki, iCloud Drive, pamięć innej firmy).",
                 "**Eksportuj kolekcję do Zdjęć / Eksportuj ulubione do Zdjęć:** w menu „⋯” — zamiast tego kopiuje nagrania bezpośrednio do albumu o tej samej nazwie w aplikacji Zdjęcia. „Eksportuj ulubione do Zdjęć” pozostaje wyłączone, dopóki żadne nagranie nie zostanie oznaczone jako ulubione.",
+                "**Eksportuj według tagu:** w menu „⋯” — wybierz jeden lub więcej tagów i wyeksportuj tylko ich nagrania, do aplikacji Pliki lub do albumu w aplikacji Zdjęcia.",
                 "**Otwórz folder w aplikacji Pliki:** w menu „⋯” — przechodzi bezpośrednio do folderu kolekcji w aplikacji Pliki."
             ])
         ]),

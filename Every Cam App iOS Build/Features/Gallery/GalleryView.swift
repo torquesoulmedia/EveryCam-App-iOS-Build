@@ -118,6 +118,7 @@ struct GalleryView: View {
             }) {
                 TagManagementSheet(collectionId: collectionId, collectionStore: collectionStore, settingsStore: settingsStore)
             }
+            .modifier(TagExportModifiers(viewModel: viewModel, exportURLs: $exportURLs))
     }
 
     @ViewBuilder
@@ -229,6 +230,14 @@ struct GalleryView: View {
                 }
                 .disabled(!viewModel.hasFavorites)
             }
+            // Export nach Tag (Nutzerwunsch, 2026-12-19, aus TrickCams „Export
+            // nach Person") — Mehrfachauswahl-Sheet, Ziel Dateien oder Fotos.
+            ToolbarItem(placement: .secondaryAction) {
+                Button("Nach Tag exportieren") {
+                    viewModel.beginTagExport()
+                }
+                .disabled(!viewModel.hasTagsWithCaptures)
+            }
             // "In Dateien-App öffnen" (Nutzerwunsch) — springt direkt zum
             // Sammlung-Ordner in der Dateien-App, statt dort erst manuell
             // durch "Auf meinem iPhone" → "EveryCam" navigieren zu müssen.
@@ -280,6 +289,37 @@ struct GalleryView: View {
                 }
             }
         }
+    }
+}
+
+// Ausgelagert aus GalleryView.body (der Typchecker kam mit der langen
+// Modifier-Kette dort nicht mehr in angemessener Zeit zurecht, siehe
+// navigationTitleText) — Auswahl-Sheet für den Export nach Tag. Der
+// Dateien-Export (Dokumenten-Picker) startet erst im onDismiss, siehe
+// GalleryViewModel.takePendingTagFileExportURLs().
+private struct TagExportModifiers: ViewModifier {
+    let viewModel: GalleryViewModel
+    @Binding var exportURLs: [URL]?
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(isPresented: Binding(
+                get: { viewModel.isShowingTagExportPicker },
+                set: { viewModel.isShowingTagExportPicker = $0 }
+            ), onDismiss: {
+                if let urls = viewModel.takePendingTagFileExportURLs() {
+                    exportURLs = urls
+                }
+            }) {
+                TagExportPickerSheet(
+                    tags: viewModel.tagsWithCaptures,
+                    captureCount: { viewModel.captureCount(for: $0) },
+                    selectedTagIds: viewModel.selectedTagIdsForExport,
+                    onToggle: { viewModel.toggleTagSelectionForExport($0) },
+                    onExportToFiles: { viewModel.confirmTagExportToFiles() },
+                    onExportToPhotos: { Task { await viewModel.exportSelectedTagsToPhotos() } }
+                )
+            }
     }
 }
 

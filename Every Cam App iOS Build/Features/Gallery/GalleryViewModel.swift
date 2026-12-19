@@ -300,6 +300,81 @@ final class GalleryViewModel {
         }
     }
 
+    // MARK: - Export nach Tag (Nutzerwunsch, 2026-12-19, aus TrickCams „Export nach Person")
+
+    var isShowingTagExportPicker = false
+    var selectedTagIdsForExport: Set<UUID> = []
+    // Der Dateien-Export wird erst NACH dem Schließen des Auswahl-Sheets
+    // angestoßen (GalleryView, onDismiss): ein zweites Sheet im selben Zug
+    // würde von SwiftUI verschluckt (gleicher Mechanismus wie beim
+    // Share-Sheet-Bugfix in GalleryItemPagerView).
+    private var isTagFileExportPending = false
+
+    /// Tags mit mindestens einer Aufnahme, in Anlage-Reihenfolge — ein Tag
+    /// ohne Aufnahmen hätte beim Export nichts zu liefern.
+    var tagsWithCaptures: [Tag] {
+        guard let session else { return [] }
+        let usedTagIds = Set(session.captures.compactMap(\.tagId))
+        return session.tags.filter { usedTagIds.contains($0.id) }
+    }
+
+    var hasTagsWithCaptures: Bool { !tagsWithCaptures.isEmpty }
+
+    func captureCount(for tag: Tag) -> Int {
+        session?.captures.filter { $0.tagId == tag.id }.count ?? 0
+    }
+
+    func beginTagExport() {
+        selectedTagIdsForExport = []
+        isShowingTagExportPicker = true
+    }
+
+    func toggleTagSelectionForExport(_ tagId: UUID) {
+        if selectedTagIdsForExport.contains(tagId) {
+            selectedTagIdsForExport.remove(tagId)
+        } else {
+            selectedTagIdsForExport.insert(tagId)
+        }
+    }
+
+    /// Absolute Datei-URLs (Original + ggf. Crop) aller Aufnahmen der
+    /// gewählten Tags — dieselbe Auflösung wie beim Favoriten-Export.
+    func fileURLsForSelectedTags() -> [URL] {
+        guard let session, let sessionFolder else { return [] }
+        let captures = session.captures.filter { capture in
+            guard let tagId = capture.tagId else { return false }
+            return selectedTagIdsForExport.contains(tagId)
+        }
+        return fileURLs(for: captures, in: sessionFolder)
+    }
+
+    /// „In Dateien exportieren": Sheet schließen, Export im onDismiss anstoßen.
+    func confirmTagExportToFiles() {
+        isTagFileExportPending = true
+        isShowingTagExportPicker = false
+    }
+
+    /// Vom onDismiss des Auswahl-Sheets: liefert die URLs für den
+    /// Dokumenten-Picker, falls „In Dateien exportieren" gewählt wurde (ein
+    /// Wegwischen des Sheets setzt nichts in Gang).
+    func takePendingTagFileExportURLs() -> [URL]? {
+        guard isTagFileExportPending else { return nil }
+        isTagFileExportPending = false
+        let urls = fileURLsForSelectedTags()
+        guard !urls.isEmpty else {
+            present(EveryCamError.noCapturesToExport)
+            return nil
+        }
+        return urls
+    }
+
+    /// „In Fotos exportieren": dasselbe Album wie „Sammlung in Fotos
+    /// exportieren" ([§11.1] — ein Album pro Sammlung, kein Tag-Album).
+    func exportSelectedTagsToPhotos() async {
+        isShowingTagExportPicker = false
+        await exportToPhotos(fileURLsForSelectedTags(), emptyError: .noCapturesToExport)
+    }
+
     /// Absolute Datei-URLs (Original + ggf. Crop) für die übergebenen
     /// Captures — dieselbe Auflösung wie CollectionListViewModel.
     /// favoriteFileURLs(in:), hier ohne erneuten Store-Zugriff, da session/

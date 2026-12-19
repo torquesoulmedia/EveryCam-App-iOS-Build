@@ -1,6 +1,6 @@
 # EveryCam — Funktionsspezifikation (v1)
 
-> **Status:** In aktiver Umsetzung, Phasen 1–9 gebaut · **Version:** 0.5 · **Stand:** 2026-12-19
+> **Status:** In aktiver Umsetzung, Phasen 1–9 gebaut · **Version:** 0.6 · **Stand:** 2026-12-19
 > **Zielplattform:** iOS 17+, iPhone 14 und neuer · **Stack:** Swift / SwiftUI / AVFoundation
 >
 > Dieses Dokument ist die **einzige Quelle der Wahrheit** für den Funktionsumfang von EveryCam.
@@ -535,6 +535,7 @@ Entspricht TrickCams Session-Galerie, mit folgenden Anpassungen:
 | **Dual-Modus-Anzeige** | Entfällt in v1 vollständig aus der Galerie-Darstellung, da der Modus nicht aktiv nutzbar ist (Code/Datenmodell-Unterstützung bleibt für die spätere Reaktivierung erhalten). |
 | **Export (Nutzerwunsch, 2026-07-28)** | Zusätzlicher Menüpunkt „Sammlung exportieren" im „⋯"-Menü — exportiert die gesamte, gerade geöffnete Sammlung über denselben `UIDocumentPickerViewController`-Weg wie in der Sammlungen-Übersicht ([§10](#10-bildschirm-2--sammlungen-übersicht)), ohne zurück navigieren zu müssen. |
 | **Ordner in Dateien-App öffnen (Nutzerwunsch, 2026-08-03)** | Weiterer Menüpunkt im „⋯"-Menü, direkt neben „Sammlung exportieren" — öffnet den Sammlung-Ordner direkt in der Dateien-App (`shareddocuments://`-URL statt eines eigenen In-App-Browsers), spart das manuelle Navigieren über „Auf meinem iPhone" → „EveryCam". |
+| **Export nach Tag (Nutzerwunsch, 2026-12-19)** | Weiterer Menüpunkt im „⋯"-Menü, aus TrickCams „Export nach Person" übernommen: öffnet ein Mehrfachauswahl-Sheet mit allen Tags, die mindestens eine Aufnahme enthalten (mit Anzahl, in Anlage-Reihenfolge — „Nicht zugeordnet" ist kein Tag und fehlt). Mit mindestens einem gewählten Tag lässt sich wahlweise „In Dateien exportieren" (derselbe Dokumenten-Picker wie „Sammlung exportieren", nur mit den Mediendateien der gewählten Tags, Original + Crop) oder „In Fotos exportieren" (dasselbe Album wie „Sammlung in Fotos exportieren", [§11.1](#111-direkter-fotos-export) — kein Tag-Album) wählen. Der Dateien-Export startet erst nach dem Schließen des Sheets (zwei Sheets im selben Zug verschluckt SwiftUI). Deaktiviert, solange kein Tag Aufnahmen enthält. |
 | **Direkter Fotos-Export (Nutzerwunsch, 2026-08-03)** | Zwei weitere Menüpunkte im „⋯"-Menü: „Sammlung in Fotos exportieren" und „Favoriten in Fotos exportieren" — Alternative zum Dateisystem-Export oben, die statt des System-Dokumenten-Pickers direkt ein Album der Fotos-App befüllt. Details siehe [§11.1](#111-direkter-fotos-export). |
 
 ### 11.1 Direkter Fotos-Export
@@ -799,6 +800,7 @@ explizit bestätigt wurden. Vor der jeweiligen Umsetzungsphase kurz gegenprüfen
 - [ ] Favorit-Umschalter in der Vollbild-Vorschau funktioniert, Favorit-Abzeichen erscheint auch im Thumbnail-Raster
 - [ ] „Nur Favoriten exportieren" exportiert ausschließlich favorisierte Aufnahmen, zeigt einen Hinweis bei leerer Auswahl
 - [ ] „Ordner in Dateien-App öffnen" springt direkt zum Sammlung-Ordner
+- [ ] „Nach Tag exportieren" listet nur Tags mit Aufnahmen, exportiert ausschließlich die Aufnahmen der gewählten Tags (Dateien-Picker bzw. Fotos-Album) und ist ohne solche Tags deaktiviert
 - [ ] „Sammlung in Fotos exportieren" legt bei Bedarf ein Album mit dem Sammlung-Ordnernamen an und befüllt es mit allen Aufnahmen (Original + Crop, falls vorhanden)
 - [ ] „Favoriten in Fotos exportieren" ist deaktiviert, solange keine Aufnahme favorisiert ist, und schreibt sonst nur die Favoriten ins selbe Album
 - [ ] Erneuter Fotos-Export derselben Sammlung erzeugt kein zweites Album, sondern ergänzt das vorhandene

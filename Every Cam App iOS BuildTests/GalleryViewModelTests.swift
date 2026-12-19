@@ -312,4 +312,101 @@ struct GalleryViewModelTests {
         #expect(viewModel.isShowingError)
         #expect(!viewModel.isShowingPhotosExportSuccess)
     }
+
+    // MARK: - Export nach Tag (Nutzerwunsch, 2026-12-19)
+
+    /// Nur Tags mit mindestens einer Aufnahme tauchen im Auswahl-Sheet auf,
+    /// in Anlage-Reihenfolge — und „Nicht zugeordnet" ist kein Tag.
+    @Test func tagsWithCapturesListsOnlyUsedTagsInCreationOrder() async throws {
+        let (store, cleanupRoot) = makeStore()
+        defer { try? FileManager.default.removeItem(at: cleanupRoot) }
+
+        let used = Tag(id: UUID(), name: "Oma")
+        let empty = Tag(id: UUID(), name: "Leer")
+        let alsoUsed = Tag(id: UUID(), name: "Kuchen")
+        let session = try await store.createCollection(name: "Geburtstag", tags: [used, empty, alsoUsed])
+        let clipA = try await addUnsortedClip(store: store, sessionId: session.id)
+        let clipB = try await addUnsortedClip(store: store, sessionId: session.id)
+        _ = try await addUnsortedClip(store: store, sessionId: session.id) // bleibt unzugeordnet
+        _ = try await store.assignCapture(captureId: clipA, collectionId: session.id, toTagId: alsoUsed.id)
+        _ = try await store.assignCapture(captureId: clipB, collectionId: session.id, toTagId: used.id)
+
+        let viewModel = GalleryViewModel(sessionId: session.id, sessionStore: store, settingsStore: SettingsStore())
+        await viewModel.load()
+
+        #expect(viewModel.tagsWithCaptures.map(\.name) == ["Oma", "Kuchen"])
+        #expect(viewModel.hasTagsWithCaptures)
+        #expect(viewModel.captureCount(for: used) == 1)
+        #expect(viewModel.captureCount(for: empty) == 0)
+    }
+
+    @Test func noTagsWithCapturesDisablesTagExport() async throws {
+        let (store, cleanupRoot) = makeStore()
+        defer { try? FileManager.default.removeItem(at: cleanupRoot) }
+
+        let tag = Tag(id: UUID(), name: "Oma")
+        let session = try await store.createCollection(name: "Geburtstag", tags: [tag])
+        _ = try await addUnsortedClip(store: store, sessionId: session.id)
+
+        let viewModel = GalleryViewModel(sessionId: session.id, sessionStore: store, settingsStore: SettingsStore())
+        await viewModel.load()
+
+        #expect(!viewModel.hasTagsWithCaptures)
+    }
+
+    /// Die Dateien der Auswahl: nur Aufnahmen der gewählten Tags, nie
+    /// unzugeordnete oder anderer Tags; Toggle wählt an und ab.
+    @Test func fileURLsForSelectedTagsCoverOnlyChosenTags() async throws {
+        let (store, cleanupRoot) = makeStore()
+        defer { try? FileManager.default.removeItem(at: cleanupRoot) }
+
+        let oma = Tag(id: UUID(), name: "Oma")
+        let kuchen = Tag(id: UUID(), name: "Kuchen")
+        let session = try await store.createCollection(name: "Geburtstag", tags: [oma, kuchen])
+        let omaClip = try await addUnsortedClip(store: store, sessionId: session.id)
+        let kuchenClip = try await addUnsortedClip(store: store, sessionId: session.id)
+        _ = try await addUnsortedClip(store: store, sessionId: session.id) // unzugeordnet
+        _ = try await store.assignCapture(captureId: omaClip, collectionId: session.id, toTagId: oma.id)
+        _ = try await store.assignCapture(captureId: kuchenClip, collectionId: session.id, toTagId: kuchen.id)
+
+        let viewModel = GalleryViewModel(sessionId: session.id, sessionStore: store, settingsStore: SettingsStore())
+        await viewModel.load()
+
+        #expect(viewModel.fileURLsForSelectedTags().isEmpty)
+
+        viewModel.toggleTagSelectionForExport(oma.id)
+        let omaURLs = viewModel.fileURLsForSelectedTags()
+        #expect(omaURLs.count == 1)
+        #expect(omaURLs.first?.path.contains("Oma") == true)
+
+        viewModel.toggleTagSelectionForExport(kuchen.id)
+        #expect(viewModel.fileURLsForSelectedTags().count == 2)
+
+        viewModel.toggleTagSelectionForExport(oma.id)
+        #expect(viewModel.fileURLsForSelectedTags().count == 1)
+    }
+
+    /// „In Dateien exportieren" startet erst nach dem Schließen des Sheets:
+    /// ein Wegwischen ohne Bestätigung liefert keine URLs.
+    @Test func pendingTagFileExportOnlyAfterConfirmation() async throws {
+        let (store, cleanupRoot) = makeStore()
+        defer { try? FileManager.default.removeItem(at: cleanupRoot) }
+
+        let tag = Tag(id: UUID(), name: "Oma")
+        let session = try await store.createCollection(name: "Geburtstag", tags: [tag])
+        let clip = try await addUnsortedClip(store: store, sessionId: session.id)
+        _ = try await store.assignCapture(captureId: clip, collectionId: session.id, toTagId: tag.id)
+
+        let viewModel = GalleryViewModel(sessionId: session.id, sessionStore: store, settingsStore: SettingsStore())
+        await viewModel.load()
+
+        viewModel.beginTagExport()
+        viewModel.toggleTagSelectionForExport(tag.id)
+        #expect(viewModel.takePendingTagFileExportURLs() == nil) // nur weggewischt
+
+        viewModel.confirmTagExportToFiles()
+        #expect(!viewModel.isShowingTagExportPicker)
+        #expect(viewModel.takePendingTagFileExportURLs()?.count == 1)
+        #expect(viewModel.takePendingTagFileExportURLs() == nil) // genau einmal
+    }
 }
