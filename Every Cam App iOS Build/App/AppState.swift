@@ -35,6 +35,14 @@ final class AppState {
     // Splash-Videos true wird.
     var isCaptureScreenReady = false
 
+    // Von RootView gesetzt — die Einführungstour (OnboardingOverlay) startet
+    // erst, wenn weder der Start-Splash noch der Datensicherheits-Hinweis über
+    // dem Aufnahme-Bildschirm liegen: sonst liefe die Tour verdeckt unter dem
+    // Splash oder würde vom Hinweis-Sheet überlagert (Nutzerwunsch,
+    // 2026-12-19, aus TrickCam übernommen).
+    var isLaunchScreenVisible = true
+    var isDataSafetyReminderVisible = false
+
     // Persistiert über UserDefaults (wie SettingsStore, CLAUDE.md §3) statt nur
     // im Arbeitsspeicher — sonst ging die aktive Sammlung bei jedem App-Neustart
     // oder jeder Unterbrechung verloren und ließ sich nur durch Anlegen einer

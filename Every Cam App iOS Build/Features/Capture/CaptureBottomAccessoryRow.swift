@@ -28,6 +28,7 @@ struct CaptureBottomAccessoryRow: View {
                     onSelectLens: onSelectLens,
                     onToggleZoomLock: onToggleZoomLock
                 )
+                .onboardingAnchor(.lensPicker)
             }
         }
         .frame(maxWidth: .infinity)

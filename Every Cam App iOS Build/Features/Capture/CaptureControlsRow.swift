@@ -80,6 +80,7 @@ struct CaptureControlsRow: View {
             // wandert der Mittelpunkt ohne Ausgleich nach unten — der zweite
             // Summand hält die sichtbare Position exakt wie zuvor.
             RecordButton(captureKind: captureKind, isRecording: isRecording, isEnabled: canRecord, action: onRecordTap)
+                .onboardingAnchor(.recordButton)
                 .offset(y: -16 - (RecordButton.outerDiameter - Layout.minTapTarget) / 2)
 
             if isCameraReady {
@@ -92,6 +93,7 @@ struct CaptureControlsRow: View {
                                     .frame(width: iconSize, height: iconSize)
                             }
                             .buttonStyle(ShapedControlButtonStyle())
+                            .onboardingAnchor(.settingsGear)
                             .accessibilityLabel("Einstellungen öffnen")
 
                             // Nur im Dual-Video-Modus — zeigt den konkreten
@@ -108,6 +110,7 @@ struct CaptureControlsRow: View {
                             // übernommen) — allgemeine Bildkomposition,
                             // unabhängig vom Crop-Ausschnitt.
                             CompositionGridToggle(isActive: isCompositionGridVisible, size: iconSize, onToggle: onToggleCompositionGrid)
+                                .onboardingAnchor(.compositionGrid)
                         }
                         .padding(.horizontal, Layout.spacingS)
                         .frame(minHeight: Layout.minTapTarget)
@@ -123,6 +126,7 @@ struct CaptureControlsRow: View {
                                     .frame(width: iconSize, height: iconSize)
                             }
                             .buttonStyle(ShapedControlButtonStyle())
+                            .onboardingAnchor(.newCollection)
                             .accessibilityLabel("Neue Sammlung anlegen")
 
                             if hasActiveCollection {
@@ -132,6 +136,7 @@ struct CaptureControlsRow: View {
                                         .frame(width: iconSize, height: iconSize)
                                 }
                                 .buttonStyle(ShapedControlButtonStyle())
+                                .onboardingAnchor(.manageTags)
                                 .accessibilityLabel("Tags verwalten")
                             }
                         }
@@ -153,6 +158,7 @@ struct CaptureControlsRow: View {
                             isEnabled: !isRecording && !isCapturingPhoto && !isSelfTimerCountingDown,
                             onSelect: onSelectCaptureKind
                         )
+                        .onboardingAnchor(.captureKind)
 
                         Spacer()
 
@@ -170,6 +176,7 @@ struct CaptureControlsRow: View {
                             .buttonStyle(ShapedControlButtonStyle())
                             .background(.ultraThinMaterial, in: Circle())
                             .overlay(Circle().stroke(Theme.borderSubtle, lineWidth: 1))
+                            .onboardingAnchor(.cameraSwitch)
                             .accessibilityLabel(cameraPosition == .back ? "Zur Frontkamera wechseln" : "Zur Rückkamera wechseln")
                             .disabled(!isCameraSwitchEnabled)
                             .opacity(isCameraSwitchEnabled ? 1.0 : 0.4)
@@ -182,6 +189,7 @@ struct CaptureControlsRow: View {
                         // Sammlungen-Übersicht zusätzlich zur Wisch-Geste. Im
                         // Kapsel-Stil ausgeschrieben statt als reines Icon.
                         CollectionAccessButton(action: onOpenCollections)
+                            .onboardingAnchor(.collectionAccess)
                     }
                     // 9pt höher als die Icon-Zeile es vorgeben würde (aus
                     // TrickCam übernommen) — etwas mehr Abstand zum unteren Rand.

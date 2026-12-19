@@ -49,12 +49,14 @@ struct CaptureTopBar: View {
 
             if captureKind == .photo {
                 SelfTimerControl(duration: selfTimerDuration, isEnabled: isSelfTimerControlEnabled, onSelect: onSelectSelfTimer)
+                    .onboardingAnchor(.selfTimer)
             }
 
             // Hier statt in der Zahnrad-Kapsel unten: drei Icons dort reichten
             // aus, den Aufnahmeknopf zu berühren (siehe CaptureControlsRow,
             // Platzierungs-Historie der Selfie-Umschaltung).
             RotationLockToggle(isActive: isRotationLockEnabled, onToggle: onToggleRotationLock)
+                .onboardingAnchor(.rotationLock)
         }
         .padding(.horizontal, Layout.spacingS)
         .frame(minHeight: Layout.minTapTarget)
@@ -72,6 +74,7 @@ struct CaptureTopBar: View {
                     .frame(width: Layout.minTapTarget, height: Layout.minTapTarget)
             }
             .buttonStyle(ShapedControlButtonStyle())
+            .onboardingAnchor(.flash)
             .accessibilityLabel(isTorchOn ? "Blitz ausschalten" : "Blitz einschalten")
         case .photo:
             // Ausgeblendet statt permanent deaktiviert (Feature-Detection,
@@ -79,6 +82,7 @@ struct CaptureTopBar: View {
             // Foto-Blitz-Kontrolle, analog zur nativen Kamera-App.
             if isPhotoFlashAvailable {
                 PhotoFlashControl(mode: photoFlashMode, onSelect: onSelectPhotoFlashMode)
+                    .onboardingAnchor(.flash)
             }
         }
     }

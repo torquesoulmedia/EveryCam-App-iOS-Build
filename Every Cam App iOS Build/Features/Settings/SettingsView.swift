@@ -11,6 +11,7 @@ import SwiftUI
 struct SettingsView: View {
     @Bindable var settingsStore: SettingsStore
     @Environment(\.dismiss) private var dismiss
+    @Environment(AppState.self) private var appState
 
     @State private var audioInputs: [AudioInputOption] = []
     @State private var storageInfo: DeviceStorageInfo?
@@ -120,6 +121,15 @@ struct SettingsView: View {
             .listRowBackground(Theme.surfacePanel)
 
             Section("Hilfe & Rechtliches") {
+                // Setzt hasSeenOnboarding zurück und schließt die Settings —
+                // CaptureView beobachtet die Änderung und zeigt die Tour.
+                // Wird die Tour aus der Sammlungen-Übersicht gewünscht, geht es
+                // dafür zurück zum Aufnahme-Bildschirm, wo sie läuft.
+                Button("Einführung erneut anzeigen") {
+                    settingsStore.hasSeenOnboarding = false
+                    appState.activeTab = .capture
+                    dismiss()
+                }
                 NavigationLink("Hilfe / Handbuch") {
                     HandbuchView()
                 }
@@ -220,5 +230,6 @@ struct SettingsView: View {
     NavigationStack {
         SettingsView(settingsStore: SettingsStore())
     }
+    .environment(AppState())
     .preferredColorScheme(.light)
 }

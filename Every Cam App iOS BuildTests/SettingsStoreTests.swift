@@ -178,6 +178,21 @@ struct SettingsStoreTests {
         #expect(reloaded.isRotationLockEnabled)
     }
 
+    @Test func onboardingDefaultsToUnseenAndPersists() {
+        let (defaults, suiteName) = makeDefaults()
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let store = SettingsStore(userDefaults: defaults)
+        #expect(!store.hasSeenOnboarding)
+
+        store.hasSeenOnboarding = true
+        #expect(SettingsStore(userDefaults: defaults).hasSeenOnboarding)
+
+        // „Einführung erneut anzeigen" setzt den Wert wieder zurück.
+        store.hasSeenOnboarding = false
+        #expect(!SettingsStore(userDefaults: defaults).hasSeenOnboarding)
+    }
+
     @Test func resolutionChangePersistsAcrossInstances() {
         let (defaults, suiteName) = makeDefaults()
         defer { defaults.removePersistentDomain(forName: suiteName) }

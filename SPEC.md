@@ -1,6 +1,6 @@
 # EveryCam — Funktionsspezifikation (v1)
 
-> **Status:** In aktiver Umsetzung, Phasen 1–9 gebaut · **Version:** 0.6 · **Stand:** 2026-12-19
+> **Status:** In aktiver Umsetzung, Phasen 1–9 gebaut · **Version:** 0.7 · **Stand:** 2026-12-19
 > **Zielplattform:** iOS 17+, iPhone 14 und neuer · **Stack:** Swift / SwiftUI / AVFoundation
 >
 > Dieses Dokument ist die **einzige Quelle der Wahrheit** für den Funktionsumfang von EveryCam.
@@ -415,6 +415,7 @@ EveryCams eigene Optik und Architektur angepasst:
 | **Letzte Aufnahme** | Miniatur der zuletzt aufgenommenen Aufnahme der aktiven Sammlung im selben Slot wie die Aufnahmezeit-Kapsel (über dem Auslöser), solange keine Aufnahme läuft. Tippen öffnet sie direkt in der Vollbild-Vorschau (inkl. Teilen/Favorit), Vorbild: „letztes Foto" der nativen Kamera-App. |
 | **Bildschirm bleibt an** | `isIdleTimerDisabled` gilt, solange der Aufnahme-Bildschirm sichtbar ist **oder** ein Take läuft — nicht erst ab Aufnahmestart (vorher schlug der Auto-Lock beim bloßen Bereithalten der Kamera zu). |
 | **Tippfläche Auslöser** | Layout- und Tippfläche des Auslösers entsprechen dem sichtbaren Ring (rund 86 pt statt 44 pt); der Versatz in `CaptureControlsRow` gleicht das aus, die sichtbare Position bleibt. |
+| **Einführungstour** | 13-Schritte-Tour (Auslöser, Foto/Video, Objektive, Blitz, Selbstauslöser, Kamera wechseln, Rotationssperre, Einstellungen, Bildraster, Neue Sammlung, Tags, Sammlungen-Übersicht, Zuordnung): abgedunkelte Fläche mit Spotlight exakt um das echte Bedienelement, Karte bündig daneben, „Weiter"/„Überspringen"/„Fertig". Ist ein Element gerade nicht gerendert (Tags/Zuordnung ohne aktive Sammlung, Blitz ohne Gerätesupport, Selbstauslöser im Video-Modus), erscheint eine Info-Karte statt des Spotlights. Startet beim ersten Start **und einmalig auch für bestehende Nutzer nach dem Update**, sobald Kamera bereit ist und weder Splash noch Datensicherheits-Hinweis noch Einstellungen darüberliegen (plus 1,5 s Puffer, bis alle Anker gemeldet sind). Wiederholbar über Einstellungen → Hilfe & Rechtliches → „Einführung erneut anzeigen" (`SettingsStore.hasSeenOnboarding`). Das Overlay ist modal (VoiceOver und Taps erreichen die verdeckten Bedienelemente nicht). Abweichungen zu TrickCam: kein Voice-Tagging-/Fisheye-/Single-Dual-Schritt, keine geschätzten Karten-Abstände (Karte sitzt am Icon-Rahmen, wichtig bei acht Sprachen), keine Zusatz-`offset`-Parameter an den Ankern (im iOS-26.5-Simulator enthält der globale Rahmen Versätze bereits). |
 
 ---
 
@@ -600,7 +601,8 @@ mit dem bestehenden Grundsatz „keine manuellen Kamera-Detaileinstellungen" ([�
 oder *einzige* Ablage. Diese Einstellung erlaubt ausschließlich eine optionale, zusätzliche Kopie obendrauf —
 keine Abkehr vom Sandbox-Grundprinzip.
 
-**Hilfe & Rechtliches (Phase 6, abgeschlossen 2026-07-27):** Handbuch/Terms/Impressum sind inhaltlich für
+**Hilfe & Rechtliches (Phase 6, abgeschlossen 2026-07-27):** Neben „Einführung erneut anzeigen" (setzt die Tour zurück,
+siehe §7.5) sind Handbuch/Terms/Impressum inhaltlich für
 EveryCam neu geschrieben (Tags/Sammlungen/Foto+Video statt Bail/Make/Session/Athlet). Der zuvor verlinkte
 Instagram-Account ist ersatzlos entfernt (Nutzerentscheidung, kein EveryCam-Profil vorhanden) — siehe
 `CLAUDE.md` §7.
@@ -765,6 +767,7 @@ explizit bestätigt wurden. Vor der jeweiligen Umsetzungsphase kurz gegenprüfen
 
 ### Aufnahme & Zuordnung
 
+- [ ] Beim ersten Start (und nach „Einführung erneut anzeigen") läuft die 13-Schritte-Tour mit Spotlight auf den echten Bedienelementen, ist überspringbar und erscheint danach nicht erneut
 - [ ] Foto- und Video-Modus sind über einen sichtbaren Umschalter erreichbar, Aufnahmeknopf verhält sich je nach Modus korrekt (Sofort-Auslöser vs. Start/Stopp)
 - [ ] Nach jeder Aufnahme (Foto oder Video) öffnet sich automatisch das Zuordnungs-Panel
 - [ ] Zuordnungs-Panel zeigt genau die Tags der aktiven Sammlung, keinen festen Bail-Button mehr

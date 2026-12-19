@@ -32,6 +32,14 @@ struct RootView: View {
         .onChange(of: appState.isCaptureScreenReady) { _, _ in
             dismissLaunchScreenIfReady()
         }
+        // Spiegeln den Splash-/Hinweis-Zustand für die Einführungstour in
+        // AppState (siehe dort).
+        .onChange(of: isShowingLaunchScreen, initial: true) { _, isShowing in
+            appState.isLaunchScreenVisible = isShowing
+        }
+        .onChange(of: isShowingDataSafetyReminder, initial: true) { _, isShowing in
+            appState.isDataSafetyReminderVisible = isShowing
+        }
         // App-weit fest hell (SPEC.md §3/§6, Phase 5) — kein Folgen des
         // Systemmodus, keine Ausnahme mehr für den Loading-Screen (der
         // TrickCam-Sonderfall mit systemabhängiger Video-Variante ist mit

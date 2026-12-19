@@ -31,6 +31,8 @@ struct CaptureView: View {
     @State private var isShowingTagManagement = false
     @State private var isShowingSettings = false
     @State private var isShowingLastCapture = false
+    @State private var onboardingAnchors: [OnboardingStep: CGRect] = [:]
+    @State private var isShowingOnboarding = false
     // Siehe ControlsAreaTopYKey — Default .infinity, solange noch nicht
     // gemessen, schränkt also anfangs nichts ein.
     @State private var controlsAreaTopY: CGFloat = .infinity
@@ -39,6 +41,16 @@ struct CaptureView: View {
         self.collectionStore = collectionStore
         self.settingsStore = settingsStore
         _viewModel = State(initialValue: CaptureViewModel(collectionStore: collectionStore, settingsStore: settingsStore))
+    }
+
+    // Die Tour wartet auf einen ruhigen Aufnahme-Bildschirm: Kamera bereit,
+    // weder Start-Splash noch Datensicherheits-Hinweis darüber, keine Settings.
+    private var canStartOnboarding: Bool {
+        viewModel.cameraStatus == .ready
+            && appState.activeTab == .capture
+            && !appState.isLaunchScreenVisible
+            && !appState.isDataSafetyReminderVisible
+            && !isShowingSettings
     }
 
     private var canRecord: Bool {
@@ -190,6 +202,7 @@ struct CaptureView: View {
                                 unsortedCount: viewModel.unsortedCount,
                                 onToggle: { viewModel.toggleAssignmentPanel() }
                             )
+                            .onboardingAnchor(.assignmentTrigger)
                             .frame(maxWidth: .infinity, alignment: .trailing)
                             .padding(.trailing, Layout.spacingS)
                             .padding(.top, Layout.spacingM + 8)
@@ -293,6 +306,13 @@ struct CaptureView: View {
             }
         }
         .onPreferenceChange(ControlsAreaTopYKey.self) { controlsAreaTopY = $0 }
+        .onPreferenceChange(OnboardingAnchorPreferenceKey.self) { onboardingAnchors = $0 }
+        .modifier(OnboardingPresentation(
+            settingsStore: settingsStore,
+            canStart: canStartOnboarding,
+            anchors: onboardingAnchors,
+            isShowing: $isShowingOnboarding
+        ))
         // Bildschirm bleibt an, solange der Aufnahme-Bildschirm sichtbar ist.
         .onAppear { viewModel.setCaptureScreenVisible(true) }
         .onDisappear { viewModel.setCaptureScreenVisible(false) }

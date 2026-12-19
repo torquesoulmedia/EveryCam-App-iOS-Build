@@ -170,6 +170,10 @@ passende Werte" ausgesucht):**
 - **Rotationssperre (2026-12-19):** `RecordingOrientationLock` + `AppDelegate`-Adaptor in der App-Struktur
   (iOS fragt die Ausrichtungen bei reinen SwiftUI-Apps darüber ab). Zwei unabhängige Quellen (Videoaufnahme,
   manueller Schalter) — nie naiv ein Flag überschreiben. Neue Bildschirme brauchen dafür nichts.
+- **Einführungstour (2026-12-19):** `Features/Onboarding/`. Ein neues Aufnahme-Bedienelement, das die Tour erklären
+  soll, meldet sich mit `.onboardingAnchor(.schritt)` (neuer Fall in `OnboardingStep`, Strings in alle 8 Sprachen).
+  **Keine** zusätzlichen Versatz-Parameter an den Ankern — der globale Rahmen enthält `.offset` bereits (anders als
+  in TrickCam dokumentiert, im Simulator gegengeprüft). Das Overlay bleibt modal (`.isModal` + Tap-Fänger).
 
 ---
 

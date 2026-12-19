@@ -218,6 +218,7 @@ final class SettingsStore {
         static let photoFormat = "settings.photoFormat"
         static let isRecordingBorderEnabled = "settings.isRecordingBorderEnabled"
         static let isRotationLockEnabled = "settings.isRotationLockEnabled"
+        static let hasSeenOnboarding = "settings.hasSeenOnboarding"
         static let dataSafetyReminderDismissed = "settings.dataSafetyReminderDismissed"
         static let lastDataSafetyReminderShownAt = "settings.lastDataSafetyReminderShownAt"
     }
@@ -254,6 +255,15 @@ final class SettingsStore {
     // Übersteht einen App-Neustart.
     var isRotationLockEnabled: Bool {
         didSet { userDefaults.set(isRotationLockEnabled, forKey: Keys.isRotationLockEnabled) }
+    }
+
+    // Steuert, ob die Einführungstour (OnboardingOverlay) automatisch
+    // erscheint (aus TrickCam übernommen, 2026-12-19). Bewusst auch für
+    // bestehende Nutzer nach einem Update noch `false`: sie sehen die Tour
+    // einmal und lernen so die neuen Schalter kennen. „Einführung erneut
+    // anzeigen" in den Einstellungen setzt den Wert gezielt zurück.
+    var hasSeenOnboarding: Bool {
+        didSet { userDefaults.set(hasSeenOnboarding, forKey: Keys.hasSeenOnboarding) }
     }
 
     var audioCodec: AudioCodec {
@@ -406,6 +416,7 @@ final class SettingsStore {
         // Rahmen, `bool(forKey:)` würde dagegen fälschlich false liefern.
         isRecordingBorderEnabled = userDefaults.object(forKey: Keys.isRecordingBorderEnabled) as? Bool ?? true
         isRotationLockEnabled = userDefaults.bool(forKey: Keys.isRotationLockEnabled)
+        hasSeenOnboarding = userDefaults.bool(forKey: Keys.hasSeenOnboarding)
 
         dataSafetyReminderPermanentlyDismissed = userDefaults.bool(forKey: Keys.dataSafetyReminderDismissed)
         lastDataSafetyReminderShownAt = userDefaults.object(forKey: Keys.lastDataSafetyReminderShownAt) as? Date
